@@ -3,8 +3,28 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { Calculator, Settings, ShieldCheck, Star, Sparkles, DollarSign, ExternalLink, RefreshCw, Layers, CheckCircle2, Lock, Unlock, ShieldAlert, X, BookOpen, Home, Percent, TrendingUp, Calendar, Coins, FileSpreadsheet } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Calculator,
+  Settings,
+  ShieldCheck,
+  Star,
+  Sparkles,
+  DollarSign,
+  Lock,
+  Unlock,
+  ShieldAlert,
+  X,
+  BookOpen,
+  Home,
+  Percent,
+  TrendingUp,
+  Calendar,
+  Coins,
+  FileSpreadsheet,
+  ArrowRight,
+  Clock,
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 // Components
@@ -18,27 +38,48 @@ import RunwayCalculator from './components/RunwayCalculator';
 import WorkingCapitalCalculator from './components/WorkingCapitalCalculator';
 import RazorpayFeeCalculator from './components/RazorpayFeeCalculator';
 import GstInvoiceGenerator from './components/GstInvoiceGenerator';
-import AdSenseUnit from './components/AdSenseUnit';
 import AffiliateSection from './components/AffiliateSection';
 import ConsultationSection from './components/ConsultationSection';
 import SnoopingSEO from './components/SnoopingSEO';
 import AdminPanel from './components/AdminPanel';
 import LegalModal from './components/LegalModal';
 import BlogPage from './components/BlogPage';
-import RazorpayPromo from './components/RazorpayPromo';
-import { AboutPage, ContactPage, PrivacyPolicyPage, TermsPage, DisclaimerPage, EditorialPolicyPage } from './components/pages/StaticPages';
+import {
+  AboutPage,
+  ContactPage,
+  PrivacyPolicyPage,
+  TermsPage,
+  DisclaimerPage,
+  EditorialPolicyPage,
+} from './components/pages/StaticPages';
 
-export const TAGLINES = [
-  "Smarter Math. Zero Noise",
-  "The Ultimate Financial & Tax Toolkit for Indian Businesses",
-  "Smart, Simple, and Reliable Calculators for Modern Enterprise"
-];
-
-// Types
+// Types & Route Metadata
 import { GSTCalculation, ConsultLead, SiteSettings, BlogPost, CostPlusCalculation } from './types';
 import { COMPREHENSIVE_BLOG_POSTS } from './data/blogPosts';
+import {
+  SITE_ORIGIN,
+  CALCULATOR_META,
+  STATIC_PAGE_META,
+  CalculatorType,
+  ViewType,
+  getViewPath,
+  parseLocation,
+} from './data/siteRoutes';
+
+export const TAGLINES = [
+  'Smarter Math. Zero Noise',
+  'Financial & Tax Calculators for Indian Businesses',
+  'Accurate Statutory Utilities & Practical Compliance Guides',
+];
+
+const DEFAULT_FOOTER_TEXT =
+  '© 2026 SimplyTools.in — Independent Financial Calculators & Tax Compliance Guides for India.';
 
 const DEFAULT_POSTS: BlogPost[] = COMPREHENSIVE_BLOG_POSTS;
+
+function isPlainLeftClick(e: React.MouseEvent): boolean {
+  return !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0;
+}
 
 export default function App() {
   // Config Settings State
@@ -47,9 +88,7 @@ export default function App() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (!parsed.adminPasscode) {
-          parsed.adminPasscode = 'admin123';
-        }
+        if (!parsed.adminPasscode) parsed.adminPasscode = 'admin123';
         if (!parsed.zohoLink || parsed.zohoLink === '' || parsed.zohoLink === 'https://go.zoho.com/J82J') {
           parsed.zohoLink = 'https://go.zoho.com/2ysQ';
         }
@@ -65,34 +104,41 @@ export default function App() {
         if (!parsed.giddhLink || parsed.giddhLink === '') {
           parsed.giddhLink = 'https://giddh.com?ref=kpe65SV';
         }
-        if (parsed.showSponsorSection === undefined) {
-          parsed.showSponsorSection = false;
-        }
-        if (parsed.showAffiliateSection === undefined || parsed.showAffiliateSection === false) {
-          parsed.showAffiliateSection = true;
-        }
-        if (parsed.showAdSense === undefined) {
-          parsed.showAdSense = true;
-        }
+        if (parsed.showSponsorSection === undefined) parsed.showSponsorSection = false;
+        if (parsed.showAffiliateSection === undefined) parsed.showAffiliateSection = true;
+        if (parsed.showAdSense === undefined) parsed.showAdSense = true;
         if (!parsed.razorpayLink || parsed.razorpayLink === '') {
           parsed.razorpayLink = 'https://rzp.io/rzp/LDcj8IDc';
         }
-        // Force enable blog section per user request
         parsed.showBlogSection = true;
-        
-        // Dynamic content defaults
+
         if (!parsed.siteName) parsed.siteName = 'SimplyTools';
         if (!parsed.siteSubtitle) parsed.siteSubtitle = 'Smarter Math. Zero Noise';
-        if (!parsed.gstTitle) parsed.gstTitle = 'Accurate Online GST Calculator Tool';
-        if (!parsed.gstSubtitle) parsed.gstSubtitle = 'Toggle between additive or subtractive rates, select custom brackets, and generate tax-compliant invoice receipts instantly. 100% compliant with the latest government slabs.';
-        if (!parsed.costPlusTitle) parsed.costPlusTitle = 'Cost-Plus Pricing Calculator';
-        if (!parsed.costPlusSubtitle) parsed.costPlusSubtitle = 'Easily optimize unit selling prices, profit markups, and margins. Automatically calculate volume discounts, build bulk tier price sheets, and export breakdowns instantly.';
-        if (!parsed.calculatorsTabName) parsed.calculatorsTabName = 'Smart Calculators';
-        if (!parsed.blogTabName) parsed.blogTabName = 'Resource Hub';
-        if (!parsed.footerText) parsed.footerText = '© 2026 SimplyTools • Built for Maximum SEO & Multi-channel Monetization.';
+        if (!parsed.gstTitle) parsed.gstTitle = 'Online GST Calculator (CGST, SGST & IGST)';
+        if (!parsed.gstSubtitle) {
+          parsed.gstSubtitle =
+            'Compute GST-exclusive and GST-inclusive invoice breakdowns across 0%, 5%, 12%, 18%, and 28% rate slabs aligned with CGST Rules.';
+        }
+        if (!parsed.costPlusTitle) parsed.costPlusTitle = 'Cost-Plus Pricing & Margin Calculator';
+        if (!parsed.costPlusSubtitle) {
+          parsed.costPlusSubtitle =
+            'Combine direct materials, labor, and overhead per unit to compute sustainable retail prices, gross margins, and bulk discount tiers.';
+        }
+        if (!parsed.calculatorsTabName) parsed.calculatorsTabName = 'Calculators';
+        if (!parsed.blogTabName) parsed.blogTabName = 'Tax & Business Guides';
+
+        // Migrate any legacy promotional footer text stored in returning visitors' browsers
+        if (
+          !parsed.footerText ||
+          /monetization|adsense compliance|maximum seo/i.test(parsed.footerText)
+        ) {
+          parsed.footerText = DEFAULT_FOOTER_TEXT;
+        }
 
         return parsed;
-      } catch (e) { /* ignore */ }
+      } catch {
+        /* ignore corrupted storage */
+      }
     }
     return {
       adsenseClientId: '',
@@ -110,13 +156,15 @@ export default function App() {
       showBlogSection: true,
       siteName: 'SimplyTools',
       siteSubtitle: 'Smarter Math. Zero Noise',
-      gstTitle: 'Accurate Online GST Calculator Tool',
-      gstSubtitle: 'Toggle between additive or subtractive rates, select custom brackets, and generate tax-compliant invoice receipts instantly. 100% compliant with the latest government slabs.',
-      costPlusTitle: 'Cost-Plus Pricing Calculator',
-      costPlusSubtitle: 'Easily optimize unit selling prices, profit markups, and margins. Automatically calculate volume discounts, build bulk tier price sheets, and export breakdowns instantly.',
-      calculatorsTabName: 'Smart Calculators',
-      blogTabName: 'Resource Hub',
-      footerText: '© 2026 SimplyTools • Built for Maximum SEO & Multi-channel Monetization.'
+      gstTitle: 'Online GST Calculator (CGST, SGST & IGST)',
+      gstSubtitle:
+        'Compute GST-exclusive and GST-inclusive invoice breakdowns across 0%, 5%, 12%, 18%, and 28% rate slabs aligned with CGST Rules.',
+      costPlusTitle: 'Cost-Plus Pricing & Margin Calculator',
+      costPlusSubtitle:
+        'Combine direct materials, labor, and overhead per unit to compute sustainable retail prices, gross margins, and bulk discount tiers.',
+      calculatorsTabName: 'Calculators',
+      blogTabName: 'Tax & Business Guides',
+      footerText: DEFAULT_FOOTER_TEXT,
     };
   });
 
@@ -124,120 +172,94 @@ export default function App() {
   const [leads, setLeads] = useState<ConsultLead[]>(() => {
     const saved = localStorage.getItem('gst_consult_leads');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* ignore */ }
-    }
-    // Pre-populate with 2 realistic default leads to show off the Admin Hub features instantly
-    return [
-      {
-        id: 'lead-1',
-        name: 'Suresh Singhania',
-        email: 'suresh@singhaniatex.com',
-        phone: '+91 94440 23190',
-        businessType: 'SME / Retailer',
-        message: 'Looking for continuous quarterly GST return filing (GSTR-1 and GSTR-3B) for our textile retail shop. Currently using manual spreadsheets and want to transition to cloud software too.',
-        timestamp: Date.now() - 3600000 * 24, // 1 day ago
-        status: 'new'
-      },
-      {
-        id: 'lead-2',
-        name: 'Preeti Deshmukh',
-        email: 'preeti@webdevlabs.io',
-        phone: '+91 98200 45678',
-        businessType: 'Freelancer / Contractor',
-        message: 'Need help with exporting services. I work as an independent software consultant for US clients and require a Letter of Undertaking (LUT) setup to file at zero-rated GST.',
-        timestamp: Date.now() - 3600000 * 5, // 5 hours ago
-        status: 'contacted'
+      try {
+        return JSON.parse(saved);
+      } catch {
+        /* ignore */
       }
-    ];
+    }
+    return [];
   });
 
-  // History State
+  // Calculation History States (stored locally in user browser)
   const [history, setHistory] = useState<GSTCalculation[]>(() => {
     const saved = localStorage.getItem('gst_calc_history');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* ignore */ }
+      try {
+        return JSON.parse(saved);
+      } catch {
+        /* ignore */
+      }
     }
     return [];
   });
 
-  // Cost-Plus History State
   const [costPlusHistory, setCostPlusHistory] = useState<CostPlusCalculation[]>(() => {
     const saved = localStorage.getItem('costplus_calc_history');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* ignore */ }
+      try {
+        return JSON.parse(saved);
+      } catch {
+        /* ignore */
+      }
     }
     return [];
   });
 
-  // Click Metrics & View Simulations (For monetization visualizer)
+  // Internal owner analytics counters
   const [affiliateClicks, setAffiliateClicks] = useState<{ [key: string]: number }>(() => {
     const saved = localStorage.getItem('gst_affiliate_clicks');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* ignore */ }
+      try {
+        return JSON.parse(saved);
+      } catch {
+        /* ignore */
+      }
     }
-    return { zoho: 4, vyapar: 2, giddh: 1, tally: 3 };
+    return { zoho: 0, vyapar: 0, giddh: 0, tally: 0 };
   });
 
-  const [simulatedViews, setSimulatedViews] = useState(() => {
-    const saved = localStorage.getItem('gst_simulated_views');
-    return saved ? parseInt(saved, 10) : 4850;
-  });
+  // Initial route state parsed from clean URL path OR legacy ?page= / ?calc= query parameters
+  const initialRoute = useMemo(() => {
+    if (typeof window !== 'undefined') {
+      return parseLocation(window.location.pathname, window.location.search);
+    }
+    return {
+      view: 'calculator' as ViewType,
+      calculatorType: 'gst' as CalculatorType,
+      blogSlug: null as string | null,
+      wasLegacyQuery: false,
+    };
+  }, []);
 
-  // Admin Console View State
   const [showAdmin, setShowAdmin] = useState(false);
-  
-  // Navigation & static pages state - Initialized from URL query parameters for search indexing accuracy
-  const [currentView, setCurrentView] = useState<'calculator' | 'blog' | 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | 'editorial'>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const pageParam = params.get('page');
-      if (pageParam && ['blog', 'about', 'contact', 'privacy', 'terms', 'disclaimer', 'editorial'].includes(pageParam)) {
-        return pageParam as any;
-      }
-    }
-    return 'calculator';
-  });
-
-  const [calculatorType, setCalculatorType] = useState<'gst' | 'costplus' | 'income-tax' | 'tds' | 'hra' | 'runway' | 'working-capital' | 'razorpay-fee' | 'gst-invoice'>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const calcParam = params.get('calc') || params.get('tool');
-      if (calcParam) {
-        if (['gst', 'gst-calculator'].includes(calcParam)) return 'gst';
-        if (['costplus', 'costplus-calculator'].includes(calcParam)) return 'costplus';
-        if (['income-tax', 'income-tax-calculator'].includes(calcParam)) return 'income-tax';
-        if (['tds', 'tds-calculator'].includes(calcParam)) return 'tds';
-        if (['hra', 'hra-calculator'].includes(calcParam)) return 'hra';
-        if (['runway', 'runway-calculator'].includes(calcParam)) return 'runway';
-        if (['working-capital', 'working-capital-calculator'].includes(calcParam)) return 'working-capital';
-        if (['razorpay-fee', 'razorpay-fee-calculator'].includes(calcParam)) return 'razorpay-fee';
-        if (['gst-invoice', 'gst-invoice-generator'].includes(calcParam)) return 'gst-invoice';
-      }
-    }
-    return 'gst';
-  });
+  const [currentView, setCurrentView] = useState<ViewType>(initialRoute.view);
+  const [calculatorType, setCalculatorType] = useState<CalculatorType>(initialRoute.calculatorType);
+  const [currentBlogSlug, setCurrentBlogSlug] = useState<string | null>(initialRoute.blogSlug);
   const [activeCategoryTab, setActiveCategoryTab] = useState<'all' | 'tax' | 'business' | 'roadmap'>('all');
+
   const [posts, setPosts] = useState<BlogPost[]>(() => {
     const saved = localStorage.getItem('gst_site_blog_posts');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        // Force update any of the posts if they do not match our premium layouts or miss any of the 15 comprehensive guides
-        const hasMissingPosts = parsed.length < DEFAULT_POSTS.length;
-        const hasOldPost = parsed.some((p: any) => 
-          (p.id === 'post-1' && p.author !== 'Tax Resource Desk') ||
-          (p.id === 'post-2' && p.author !== 'Tax Resource Desk') ||
-          (p.id === 'post-3' && p.author !== 'Tax Resource Desk')
-        );
-        if (hasOldPost || hasMissingPosts) {
+        // Automatically upgrade returning visitors to the latest 18 curated editorial guides
+        const needsRefresh =
+          !Array.isArray(parsed) ||
+          parsed.length < DEFAULT_POSTS.length ||
+          parsed.some((p: BlogPost) => !p.updatedAt);
+        if (needsRefresh) {
           localStorage.setItem('gst_site_blog_posts', JSON.stringify(DEFAULT_POSTS));
           return DEFAULT_POSTS;
         }
         return parsed;
-      } catch (e) { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
     return DEFAULT_POSTS;
   });
+
   const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
     return localStorage.getItem('gst_owner_authorized') === 'true';
   });
@@ -248,99 +270,93 @@ export default function App() {
   });
   const [passcodeInput, setPasscodeInput] = useState('');
   const [passcodeError, setPasscodeError] = useState('');
-
-  // Hidden owner mode toggle (completely hides any reference to the panel for regular users)
   const [isOwnerModeEnabled, setIsOwnerModeEnabled] = useState<boolean>(() => {
-    return localStorage.getItem('gst_owner_mode_enabled') === 'true' || localStorage.getItem('gst_owner_authorized') === 'true';
+    return (
+      localStorage.getItem('gst_owner_mode_enabled') === 'true' ||
+      localStorage.getItem('gst_owner_authorized') === 'true'
+    );
   });
 
-  const [currentBlogSlug, setCurrentBlogSlug] = useState<string | null>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('slug') || null;
+  // Normalize legacy query URLs (/?calc=... or /?page=...) into clean semantic paths on first load
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (initialRoute.wasLegacyQuery) {
+      const cleanUrl = getViewPath(
+        initialRoute.view,
+        initialRoute.calculatorType,
+        initialRoute.blogSlug
+      );
+      window.history.replaceState(
+        {
+          view: initialRoute.view,
+          calc: initialRoute.calculatorType,
+          slug: initialRoute.blogSlug,
+        },
+        '',
+        cleanUrl
+      );
     }
-    return null;
-  });
+  }, [initialRoute]);
 
-  // Sync browser back/forward buttons with current view and calculator type
+  // Sync browser back/forward navigation with clean paths & legacy queries
   useEffect(() => {
     const handlePopState = () => {
-      const params = new URLSearchParams(window.location.search);
-      const pageParam = params.get('page');
-      const calcParam = params.get('calc') || params.get('tool');
-      const slugParam = params.get('slug');
-
-      if (pageParam && ['blog', 'about', 'contact', 'privacy', 'terms', 'disclaimer', 'editorial'].includes(pageParam)) {
-        setCurrentView(pageParam as any);
-        if (pageParam === 'blog') {
-          setCurrentBlogSlug(slugParam || null);
-        }
-      } else if (calcParam) {
-        setCurrentView('calculator');
-        if (['gst', 'gst-calculator'].includes(calcParam)) setCalculatorType('gst');
-        else if (['costplus', 'costplus-calculator'].includes(calcParam)) setCalculatorType('costplus');
-        else if (['income-tax', 'income-tax-calculator'].includes(calcParam)) setCalculatorType('income-tax');
-        else if (['tds', 'tds-calculator'].includes(calcParam)) setCalculatorType('tds');
-        else if (['hra', 'hra-calculator'].includes(calcParam)) setCalculatorType('hra');
-        else if (['runway', 'runway-calculator'].includes(calcParam)) setCalculatorType('runway');
-        else if (['working-capital', 'working-capital-calculator'].includes(calcParam)) setCalculatorType('working-capital');
-        else if (['razorpay-fee', 'razorpay-fee-calculator'].includes(calcParam)) setCalculatorType('razorpay-fee');
-        else if (['gst-invoice', 'gst-invoice-generator'].includes(calcParam)) setCalculatorType('gst-invoice');
-        else setCalculatorType('gst');
-        setCurrentBlogSlug(null);
-      } else {
-        setCurrentView('calculator');
-        setCalculatorType('gst');
-        setCurrentBlogSlug(null);
-      }
+      const parsed = parseLocation(window.location.pathname, window.location.search);
+      setCurrentView(parsed.view);
+      setCalculatorType(parsed.calculatorType);
+      setCurrentBlogSlug(parsed.blogSlug);
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleNavigateView = (view: typeof currentView) => {
-    setCurrentView(view);
-    if (view !== 'blog') {
-      setCurrentBlogSlug(null);
+  const handleNavigateView = (view: ViewType, e?: React.MouseEvent, blogSlug: string | null = null) => {
+    if (e) {
+      if (!isPlainLeftClick(e)) return;
+      e.preventDefault();
     }
+    const nextCalc = view === 'calculator' ? calculatorType : calculatorType;
+    const nextSlug = view === 'blog' ? blogSlug : null;
+    setCurrentView(view);
+    setCurrentBlogSlug(nextSlug);
+
     if (typeof window !== 'undefined') {
-      let search = '';
-      if (view === 'calculator') {
-        if (calculatorType !== 'gst') {
-          search = `?calc=${calculatorType}`;
-        }
-      } else {
-        search = `?page=${view}`;
+      const targetPath = getViewPath(view, nextCalc, nextSlug);
+      if (window.location.pathname + window.location.search !== targetPath) {
+        window.history.pushState({ view, calc: nextCalc, slug: nextSlug }, '', targetPath);
       }
-      const targetPath = window.location.pathname + search;
-      if (window.location.search !== search) {
-        window.history.pushState({ view, calc: calculatorType }, '', targetPath);
-      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const handleNavigateCalculator = (calc: typeof calculatorType) => {
+  const handleNavigateCalculator = (calc: CalculatorType, e?: React.MouseEvent) => {
+    if (e) {
+      if (!isPlainLeftClick(e)) return;
+      e.preventDefault();
+    }
     setCurrentView('calculator');
     setCalculatorType(calc);
     setCurrentBlogSlug(null);
+
     if (typeof window !== 'undefined') {
-      const search = calc === 'gst' ? '' : `?calc=${calc}`;
-      const targetPath = window.location.pathname + search;
-      if (window.location.search !== search) {
-        window.history.pushState({ view: 'calculator', calc }, '', targetPath);
+      const targetPath = getViewPath('calculator', calc, null);
+      if (window.location.pathname + window.location.search !== targetPath) {
+        window.history.pushState({ view: 'calculator', calc, slug: null }, '', targetPath);
       }
     }
   };
 
-  // Check URL query parameters for special activation keys
+  const handleNavigateGuide = (slug: string, e?: React.MouseEvent) => {
+    handleNavigateView('blog', e, slug);
+  };
+
+  // Optional owner console activation query parameter
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('owner') === 'true' || params.get('admin') === 'true') {
       setIsOwnerModeEnabled(true);
       localStorage.setItem('gst_owner_mode_enabled', 'true');
-      
-      // Polish: automatically clean up the secret query parameter from the browser address bar
       const url = new URL(window.location.href);
       url.searchParams.delete('owner');
       url.searchParams.delete('admin');
@@ -348,108 +364,61 @@ export default function App() {
     }
   }, []);
 
-  // Dynamic SEO Title, Meta Description, and Canonical Link Updater
+  // Single Authoritative Document Metadata, Canonical & OpenGraph Updater
   useEffect(() => {
     if (typeof document === 'undefined') return;
 
-    let title = 'SimplyTools - Business & Tax Calculator Suite';
-    let description = 'Calculate CGST, SGST, IGST, Cost-Plus markup, Income Tax, TDS, HRA, Startup Cash Runway, and Working Capital Gap instantly. Free, accurate, and statutory-aligned.';
-    let canonicalUrl = 'https://simplytools.in/';
+    let title = CALCULATOR_META.gst.title;
+    let description = CALCULATOR_META.gst.description;
+    let canonicalPath = '/';
 
     if (currentView === 'calculator') {
-      switch (calculatorType) {
-        case 'costplus':
-          title = 'Cost-Plus Pricing & Profit Margin Calculator - SimplyTools';
-          description = 'Calculate unit costs, profit markups, volume discounts, and gross margins for retail, manufacturing, and e-commerce products.';
-          canonicalUrl = 'https://simplytools.in/?calc=costplus';
-          break;
-        case 'income-tax':
-          title = 'Income Tax Calculator FY 2025-26 (New vs Old Regime) - SimplyTools';
-          description = 'Compare tax liability under New vs Old Tax Regimes in India. Calculate standard deduction, Section 87A rebate, and tax slab savings.';
-          canonicalUrl = 'https://simplytools.in/?calc=income-tax';
-          break;
-        case 'tds':
-          title = 'TDS Calculator Sec 194J & 194C - SimplyTools';
-          description = 'Calculate Tax Deducted at Source (TDS) for professional fees, technical services, and contractor payments excluding GST.';
-          canonicalUrl = 'https://simplytools.in/?calc=tds';
-          break;
-        case 'hra':
-          title = 'HRA Exemption Calculator Sec 10(13A) - SimplyTools';
-          description = 'Calculate House Rent Allowance (HRA) tax exemption limits for salaried employees under Section 10(13A).';
-          canonicalUrl = 'https://simplytools.in/?calc=hra';
-          break;
-        case 'runway':
-          title = 'Startup Cash Runway & Burn Rate Calculator - SimplyTools';
-          description = 'Determine startup cash runway in months and simulate net burn rate reductions.';
-          canonicalUrl = 'https://simplytools.in/?calc=runway';
-          break;
-        case 'working-capital':
-          title = 'Working Capital Gap & Cash Conversion Cycle Calculator - SimplyTools';
-          description = 'Calculate working capital gap, inventory days (DIO), debtor days (DSO), and creditor days (DPO).';
-          canonicalUrl = 'https://simplytools.in/?calc=working-capital';
-          break;
-        case 'razorpay-fee':
-          title = 'Razorpay Fee & Bank Payout Calculator - SimplyTools';
-          description = 'Calculate payment gateway processing fees, 18% GST deductions, and net bank payouts.';
-          canonicalUrl = 'https://simplytools.in/?calc=razorpay-fee';
-          break;
-        case 'gst-invoice':
-          title = 'GST Tax Invoice & Payment Link Generator - SimplyTools';
-          description = 'Generate GST tax invoices with automatic CGST/SGST/IGST splits, line items, and payment links.';
-          canonicalUrl = 'https://simplytools.in/?calc=gst-invoice';
-          break;
-        default:
-          title = 'Online GST Calculator (CGST, SGST, IGST) - SimplyTools';
-          description = 'Calculate CGST, SGST, and IGST tax splits for any invoice in India instantly with standard rate slabs (0%, 5%, 12%, 18%, 28%). Free, accurate, statutory-aligned.';
-          canonicalUrl = 'https://simplytools.in/';
-          break;
-      }
+      const meta = CALCULATOR_META[calculatorType] || CALCULATOR_META.gst;
+      title = meta.title;
+      description = meta.description;
+      canonicalPath = meta.path;
     } else if (currentView === 'blog') {
-      const activePost = currentBlogSlug ? posts.find(p => p.slug === currentBlogSlug || p.id === currentBlogSlug) : null;
+      const activePost = currentBlogSlug
+        ? posts.find((p) => p.slug === currentBlogSlug || p.id === currentBlogSlug)
+        : null;
       if (activePost) {
-        title = `${activePost.title} | SimplyTools`;
-        description = activePost.excerpt || 'In-depth articles, GST invoice rules, tax optimization strategies, and accounting software comparisons for Indian SMBs.';
-        canonicalUrl = `https://simplytools.in/?page=blog&slug=${activePost.slug}`;
+        title = `${activePost.title} – SimplyTools`;
+        description = activePost.excerpt;
+        canonicalPath = `/guides/${activePost.slug}`;
       } else {
-        title = 'Resource Hub - Tax, Billing & Business Guides | SimplyTools';
-        description = 'In-depth articles, GST invoice rules, tax optimization strategies, and accounting software comparisons for Indian SMBs and freelancers.';
-        canonicalUrl = 'https://simplytools.in/?page=blog';
+        title = 'Tax, GST & Business Finance Guides – SimplyTools';
+        description =
+          'In-depth Indian GST, Income Tax, TDS, HRA, e-invoicing, and working capital guides with statutory references and worked rupee examples.';
+        canonicalPath = '/guides';
       }
-    } else if (currentView === 'about') {
-      title = 'About Us - SimplyTools';
-      description = 'Learn about SimplyTools, our mission, financial engineering standards, and commitment to statutory accuracy and privacy.';
-      canonicalUrl = 'https://simplytools.in/?page=about';
-    } else if (currentView === 'contact') {
-      title = 'Contact Us - Support & Feedback | SimplyTools';
-      description = 'Get in touch with the SimplyTools team for tool feedback, bug reporting, or statutory compliance questions.';
-      canonicalUrl = 'https://simplytools.in/?page=contact';
-    } else if (currentView === 'privacy') {
-      title = 'Privacy Policy - SimplyTools';
-      description = 'Read our privacy policy. We prioritize user privacy with client-side local calculations and no data tracking.';
-      canonicalUrl = 'https://simplytools.in/?page=privacy';
-    } else if (currentView === 'terms') {
-      title = 'Terms of Service - SimplyTools';
-      description = 'Terms of service governing the use of SimplyTools financial and tax calculation tools.';
-      canonicalUrl = 'https://simplytools.in/?page=terms';
-    } else if (currentView === 'disclaimer') {
-      title = 'Financial & Tax Disclaimer - SimplyTools';
-      description = 'Important financial disclaimer regarding calculation accuracy and statutory compliance guidelines.';
-      canonicalUrl = 'https://simplytools.in/?page=disclaimer';
-    } else if (currentView === 'editorial') {
-      title = 'Editorial & Compliance Guidelines - SimplyTools';
-      description = 'Our editorial principles and statutory review process for financial articles and tool calculators.';
-      canonicalUrl = 'https://simplytools.in/?page=editorial';
+    } else {
+      const staticMeta = STATIC_PAGE_META[currentView];
+      if (staticMeta) {
+        title = staticMeta.title;
+        description = staticMeta.description;
+        canonicalPath = staticMeta.path;
+      }
     }
 
+    const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
     document.title = title;
 
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.setAttribute('name', 'description');
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.setAttribute('content', description);
+    const setMeta = (selector: string, attrName: string, attrValue: string, content: string) => {
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attrName, attrValue);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    setMeta('meta[name="description"]', 'name', 'description', description);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
 
     let canonicalLink = document.querySelector('link[rel="canonical"]');
     if (!canonicalLink) {
@@ -460,43 +429,7 @@ export default function App() {
     canonicalLink.setAttribute('href', canonicalUrl);
   }, [currentView, calculatorType, currentBlogSlug, posts]);
 
-  const handleOpenAdminConsole = () => {
-    if (showAdmin) {
-      setShowAdmin(false);
-    } else {
-      if (isAuthorized) {
-        setShowAdmin(true);
-      } else {
-        setPasscodeModalOpen(true);
-        setPasscodeInput('');
-        setPasscodeError('');
-      }
-    }
-  };
-
-  const handleVerifyPasscode = (e: React.FormEvent) => {
-    e.preventDefault();
-    const correctPasscode = settings.adminPasscode || 'admin123';
-    if (passcodeInput === correctPasscode) {
-      setIsAuthorized(true);
-      localStorage.setItem('gst_owner_authorized', 'true');
-      setPasscodeModalOpen(false);
-      setShowAdmin(true);
-      setPasscodeError('');
-    } else {
-      setPasscodeError('Incorrect passcode. Please try again.');
-    }
-  };
-
-  const handleLogoutAdmin = () => {
-    setIsAuthorized(false);
-    setIsOwnerModeEnabled(false);
-    localStorage.setItem('gst_owner_authorized', 'false');
-    localStorage.removeItem('gst_owner_mode_enabled');
-    setShowAdmin(false);
-  };
-
-  // Sync state to local storage
+  // Persist user preferences and local calculator histories
   useEffect(() => {
     localStorage.setItem('gst_site_settings', JSON.stringify(settings));
   }, [settings]);
@@ -524,284 +457,128 @@ export default function App() {
   }, [affiliateClicks]);
 
   useEffect(() => {
-    localStorage.setItem('gst_simulated_views', simulatedViews.toString());
-  }, [simulatedViews]);
-
-  useEffect(() => {
     localStorage.setItem('gst_site_blog_posts', JSON.stringify(posts));
   }, [posts]);
 
-  const handleAddPost = (newPost: BlogPost) => {
-    setPosts(prev => [newPost, ...prev]);
-  };
-
-  const handleDeletePost = (id: string) => {
-    setPosts(prev => prev.filter(p => p.id !== id));
-  };
-
-  // Dynamically load Google AdSense script only after hydration and when allowed
-  useEffect(() => {
-    if (settings.showAdSense === false || showAdmin || passcodeModalOpen || legalModalOpen) {
-      // If ads are disabled, in admin mode, or any modal is open, remove any existing adsbygoogle script
-      const existingScript = document.querySelector('script[src*="adsbygoogle.js"]');
-      if (existingScript) {
-        existingScript.remove();
-      }
-      return;
+  const handleOpenAdminConsole = () => {
+    if (showAdmin) {
+      setShowAdmin(false);
+    } else if (isAuthorized) {
+      setShowAdmin(true);
+    } else {
+      setPasscodeModalOpen(true);
+      setPasscodeInput('');
+      setPasscodeError('');
     }
+  };
 
-    const clientId = settings.adsenseClientId || 'ca-pub-9724813909212689';
-    const scriptSrc = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientId}`;
-    
-    // Check if the script with this client ID is already in the document
-    const existingScript = document.querySelector(`script[src="${scriptSrc}"]`);
-    if (!existingScript) {
-      // Remove any other adsbygoogle scripts with different client IDs to avoid conflicts
-      const otherScripts = document.querySelectorAll('script[src*="adsbygoogle.js"]');
-      otherScripts.forEach(s => s.remove());
-
-      // Create and append the new script tag
-      const script = document.createElement('script');
-      script.src = scriptSrc;
-      script.async = true;
-      script.crossOrigin = 'anonymous';
-      document.head.appendChild(script);
+  const handleVerifyPasscode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const correctPasscode = settings.adminPasscode || 'admin123';
+    if (passcodeInput === correctPasscode) {
+      setIsAuthorized(true);
+      localStorage.setItem('gst_owner_authorized', 'true');
+      setPasscodeModalOpen(false);
+      setShowAdmin(true);
+      setPasscodeError('');
+    } else {
+      setPasscodeError('Incorrect passcode. Please try again.');
     }
-  }, [settings.showAdSense, settings.adsenseClientId, showAdmin, passcodeModalOpen, legalModalOpen]);
-
-  // Simulate passive SEO organic search views over time
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSimulatedViews(prev => {
-        const increment = Math.floor(Math.random() * 3) + 1;
-        return prev + increment;
-      });
-    }, 15000); // add views every 15s to simulate traffic
-    return () => clearInterval(interval);
-  }, []);
-
-  // Handlers
-  const handleAddCalculation = (calc: GSTCalculation) => {
-    setHistory(prev => [calc, ...prev.slice(0, 19)]); // limit logs to last 20
   };
 
-  const handleClearHistory = () => {
-    setHistory([]);
+  const handleLogoutAdmin = () => {
+    setIsAuthorized(false);
+    setIsOwnerModeEnabled(false);
+    localStorage.setItem('gst_owner_authorized', 'false');
+    localStorage.removeItem('gst_owner_mode_enabled');
+    setShowAdmin(false);
   };
 
-  const handleAddCostPlusCalculation = (calc: CostPlusCalculation) => {
-    setCostPlusHistory(prev => [calc, ...prev.slice(0, 19)]); // limit logs to last 20
-  };
-
-  const handleClearCostPlusHistory = () => {
-    setCostPlusHistory([]);
-  };
+  const handleAddPost = (newPost: BlogPost) => setPosts((prev) => [newPost, ...prev]);
+  const handleDeletePost = (id: string) => setPosts((prev) => prev.filter((p) => p.id !== id));
+  const handleAddCalculation = (calc: GSTCalculation) => setHistory((prev) => [calc, ...prev.slice(0, 19)]);
+  const handleClearHistory = () => setHistory([]);
+  const handleAddCostPlusCalculation = (calc: CostPlusCalculation) =>
+    setCostPlusHistory((prev) => [calc, ...prev.slice(0, 19)]);
+  const handleClearCostPlusHistory = () => setCostPlusHistory([]);
 
   const handleLeadSubmit = (newLeadData: Omit<ConsultLead, 'id' | 'timestamp' | 'status'>) => {
     const newLead: ConsultLead = {
       ...newLeadData,
       id: `lead-${Date.now()}`,
       timestamp: Date.now(),
-      status: 'new'
+      status: 'new',
     };
-    setLeads(prev => [newLead, ...prev]);
+    setLeads((prev) => [newLead, ...prev]);
   };
 
   const handleUpdateLeadStatus = (leadId: string, status: ConsultLead['status']) => {
-    setLeads(prev => prev.map(lead => lead.id === leadId ? { ...lead, status } : lead));
+    setLeads((prev) => prev.map((lead) => (lead.id === leadId ? { ...lead, status } : lead)));
   };
 
   const handleDeleteLead = (leadId: string) => {
-    setLeads(prev => prev.filter(lead => lead.id !== leadId));
+    setLeads((prev) => prev.filter((lead) => lead.id !== leadId));
   };
 
-  const handleTrackAffiliateClick = (id: string, estPayout: number) => {
-    setAffiliateClicks(prev => ({
+  const handleTrackAffiliateClick = (id: string) => {
+    setAffiliateClicks((prev) => ({
       ...prev,
-      [id]: (prev[id] || 0) + 1
-    }));
-    // Bump views slightly on click for engagement simulation
-    setSimulatedViews(prev => prev + 1);
-  };
-
-  const handleTrackSponsorBooking = (consultantName: string, fee: number) => {
-    // Increment an affiliate "booking" under tally/partner
-    setAffiliateClicks(prev => ({
-      ...prev,
-      tally: (prev['tally'] || 0) + 1
+      [id]: (prev[id] || 0) + 1,
     }));
   };
 
-  const handleSaveSettings = (newSettings: SiteSettings) => {
-    setSettings(newSettings);
+  const handleTrackSponsorBooking = () => {
+    setAffiliateClicks((prev) => ({
+      ...prev,
+      tally: (prev.tally || 0) + 1,
+    }));
   };
 
-  // Dynamic SEO Page Title, Description & Self-Referencing Canonical Tag Updates for Search Compliance & Crawlability
-  useEffect(() => {
-    let title = 'SimplyTools - Comprehensive Business & Tax Calculator Suite';
-    let description = 'Calculate CGST, SGST, IGST, Cost-Plus markup, Income Tax, TDS, HRA, Startup Cash Runway, and Working Capital Gap instantly.';
-    let canonicalUrl = 'https://simplytools.in/';
+  const handleSaveSettings = (newSettings: SiteSettings) => setSettings(newSettings);
 
-    if (currentView === 'calculator') {
-      switch (calculatorType) {
-        case 'gst':
-          title = 'GST Calculator Online (CGST, SGST, IGST) - SimplyTools';
-          description = 'Free online GST calculator. Calculate CGST, SGST, and IGST tax splits for 0%, 5%, 12%, 18%, and 28% tax slabs with inclusive & exclusive rate toggles.';
-          canonicalUrl = 'https://simplytools.in/?calc=gst';
-          break;
-        case 'costplus':
-          title = 'Cost-Plus Pricing & Markup Margin Calculator - SimplyTools';
-          description = 'Determine selling prices, target markup percentages, unit overhead costs, and profit margins easily for retail and manufacturing products.';
-          canonicalUrl = 'https://simplytools.in/?calc=costplus';
-          break;
-        case 'income-tax':
-          title = 'Income Tax Calculator FY 2024-25 & FY 2025-26 (New vs Old) - SimplyTools';
-          description = 'Compare tax obligations between New and Old Tax Regimes in India with the enhanced ₹75,000 standard deduction and updated slab rates.';
-          canonicalUrl = 'https://simplytools.in/?calc=income-tax';
-          break;
-        case 'tds':
-          title = 'TDS Calculator Sec 194J, 194C, 194I, 194H - SimplyTools';
-          description = 'Calculate Tax Deducted at Source (TDS) on professional services, contractor payments, rent, and commission under CBDT Circular 23/2017 rules.';
-          canonicalUrl = 'https://simplytools.in/?calc=tds';
-          break;
-        case 'hra':
-          title = 'HRA Exemption Calculator Sec 10(13A) - SimplyTools';
-          description = 'Calculate House Rent Allowance (HRA) tax exemption limits based on basic salary, metro vs non-metro city classification, and rent paid.';
-          canonicalUrl = 'https://simplytools.in/?calc=hra';
-          break;
-        case 'runway':
-          title = 'Startup Cash Runway & Net Burn Rate Calculator - SimplyTools';
-          description = 'Calculate cash runway in months and net burn rate for startups and small businesses to plan operational runway and fundraising goals.';
-          canonicalUrl = 'https://simplytools.in/?calc=runway';
-          break;
-        case 'working-capital':
-          title = 'Working Capital Gap & Cash Conversion Cycle Calculator - SimplyTools';
-          description = 'Calculate working capital requirements, accounts receivable, inventory holding days, and cash conversion cycles.';
-          canonicalUrl = 'https://simplytools.in/?calc=working-capital';
-          break;
-        case 'razorpay-fee':
-          title = 'Razorpay Fee & Net Bank Payout Calculator - SimplyTools';
-          description = 'Calculate Razorpay payment gateway fees (2% + 18% GST) and net bank payout amounts for invoices and online transactions.';
-          canonicalUrl = 'https://simplytools.in/?calc=razorpay-fee';
-          break;
-        case 'gst-invoice':
-          title = 'Free GST Invoice Generator & Payment Link Creator - SimplyTools';
-          description = 'Generate GST tax compliant invoices with custom itemized rates, tax splits, and instant Razorpay payment link integration.';
-          canonicalUrl = 'https://simplytools.in/?calc=gst-invoice';
-          break;
-      }
-    } else if (currentView === 'blog') {
-      const params = new URLSearchParams(window.location.search);
-      const slug = params.get('slug');
-      if (slug) {
-        const activePost = posts.find(p => p.slug === slug || p.id === slug);
-        if (activePost) {
-          title = `${activePost.title} - SimplyTools Blog`;
-          description = activePost.excerpt;
-        } else {
-          title = 'Business & Tax Insights Resource Hub - SimplyTools';
-          description = 'Guides, statutory tax tutorials, GST compliance updates, and business strategy articles for Indian small business owners and startups.';
-        }
-        canonicalUrl = `https://simplytools.in/?page=blog&slug=${slug}`;
-      } else {
-        title = 'Business & Tax Insights Resource Hub - SimplyTools';
-        description = 'Guides, statutory tax tutorials, GST compliance updates, and business strategy articles for Indian small business owners and startups.';
-        canonicalUrl = 'https://simplytools.in/?page=blog';
-      }
-    } else if (currentView === 'about') {
-      title = 'About SimplyTools - Financial Utilities & Tax Calculator Portal';
-      description = 'SimplyTools provides free, mathematically verified, statutory-aligned financial and tax calculation tools for businesses in India.';
-      canonicalUrl = 'https://simplytools.in/?page=about';
-    } else if (currentView === 'contact') {
-      title = 'Contact Us - SimplyTools Support Desk';
-      description = 'Have questions or feedback? Get in touch with the SimplyTools team for tool assistance and statutory inquiries.';
-      canonicalUrl = 'https://simplytools.in/?page=contact';
-    } else if (currentView === 'privacy') {
-      title = 'Privacy Policy - SimplyTools';
-      description = 'Read our Privacy Policy to understand how SimplyTools protects user privacy with 100% client-side local calculations.';
-      canonicalUrl = 'https://simplytools.in/?page=privacy';
-    } else if (currentView === 'terms') {
-      title = 'Terms of Service - SimplyTools';
-      description = 'Review the Terms of Service governing the use of SimplyTools financial calculators and accounting software comparisons.';
-      canonicalUrl = 'https://simplytools.in/?page=terms';
-    } else if (currentView === 'disclaimer') {
-      title = 'Disclaimer & Statutory Compliance Policy - SimplyTools';
-      description = 'Read our financial disclaimer. SimplyTools provides educational and computational estimation tools for business reference.';
-      canonicalUrl = 'https://simplytools.in/?page=disclaimer';
-    } else if (currentView === 'editorial') {
-      title = 'Editorial & Fact-Checking Policy - SimplyTools';
-      description = 'Learn about our rigorous financial verification process, statutory review standards, and editorial corrections workflow.';
-      canonicalUrl = 'https://simplytools.in/?page=editorial';
-    }
-
-    document.title = title;
-    
-    // Meta Description
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', description);
-    }
-
-    // Canonical Tag Update (Fixes Search Console "Alternate page with proper canonical tag" error)
-    let canonicalTag = document.querySelector('link[rel="canonical"]');
-    if (canonicalTag) {
-      canonicalTag.setAttribute('href', canonicalUrl);
-    } else {
-      canonicalTag = document.createElement('link');
-      canonicalTag.setAttribute('rel', 'canonical');
-      canonicalTag.setAttribute('href', canonicalUrl);
-      document.head.appendChild(canonicalTag);
-    }
-
-    // OpenGraph URL Update
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) {
-      ogUrl.setAttribute('content', canonicalUrl);
-    }
-  }, [currentView, calculatorType, posts]);
+  // Pick 3 relevant editorial guides for the currently active calculator
+  const relatedGuidesForCalculator = useMemo(() => {
+    const directMatches = posts.filter((p) => p.relatedCalculator === calculatorType);
+    if (directMatches.length >= 3) return directMatches.slice(0, 3);
+    const others = posts.filter((p) => p.relatedCalculator !== calculatorType);
+    return [...directMatches, ...others].slice(0, 3);
+  }, [posts, calculatorType]);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between font-sans selection:bg-indigo-100 selection:text-indigo-900">
-      
-      {/* Top Banner Leaderboard Advertisement Slot */}
-      {settings.showAdSense !== false && !showAdmin && !passcodeModalOpen && !legalModalOpen && (
-        <div className="w-full bg-slate-100 border-b border-slate-200 py-1 px-4 text-center">
-          <div className="max-w-7xl mx-auto">
-            <AdSenseUnit 
-              slotId="top-leaderboard" 
-              format="leaderboard" 
-              adsenseClientId={settings.adsenseClientId} 
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Main Premium Navbar */}
-      <header className="sticky top-0 bg-white/90 backdrop-blur-md border-b border-slate-200 z-40">
+      {/* Main Header */}
+      <header className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-200 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          
-          {/* Logo Brand */}
-          <div className="flex items-center gap-3">
+          {/* Brand Logo Link */}
+          <a
+            href="/"
+            onClick={(e) => handleNavigateCalculator('gst', e)}
+            className="flex items-center gap-3 group"
+          >
             <Logo variant="mark" size={38} />
             <div>
-              <h1 className="font-display font-bold text-[#5A39D0] text-lg sm:text-xl tracking-tight leading-none">
-                simply<span className="relative inline-block">tools<span className="absolute left-0 -bottom-0.5 w-full h-[2.5px] bg-[#A2EDD0] rounded-full"></span></span>
-              </h1>
-              <span className="text-[10px] sm:text-xs text-indigo-600 font-bold block mt-1 tracking-tight">
+              <span className="block font-display font-bold text-[#5A39D0] text-lg sm:text-xl tracking-tight leading-none">
+                simply
+                <span className="relative inline-block">
+                  tools
+                  <span className="absolute left-0 -bottom-0.5 w-full h-[2.5px] bg-[#A2EDD0] rounded-full"></span>
+                </span>
+              </span>
+              <span className="text-[10px] sm:text-xs text-indigo-600 font-semibold block mt-1 tracking-tight">
                 {TAGLINES[0]}
               </span>
             </div>
-          </div>
+          </a>
 
-          {/* Quick Metrics Bar */}
+          {/* Statutory Reference Tag */}
           <div className="hidden md:flex items-center gap-6 text-xs text-slate-500 font-medium">
-            <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-200/50">
+            <div className="flex items-center gap-1.5 bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full border border-emerald-200/60">
               <ShieldCheck size={14} className="text-emerald-600" />
-              <span>FY 2026-27 Portal Active</span>
+              <span>FY 2025-26 &amp; FY 2026-27 Indian Tax Rules</span>
             </div>
           </div>
 
-          {/* Settings Admin Toggle */}
+          {/* Owner Controls (Hidden for Public Visitors) */}
           {isOwnerModeEnabled && (
             <div className="flex items-center gap-2">
               {isAuthorized && (
@@ -817,8 +594,8 @@ export default function App() {
               <button
                 onClick={handleOpenAdminConsole}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-display transition-all ${
-                  showAdmin 
-                    ? 'bg-rose-500 text-white shadow-sm hover:bg-rose-600' 
+                  showAdmin
+                    ? 'bg-rose-500 text-white shadow-sm hover:bg-rose-600'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/60'
                 }`}
               >
@@ -832,8 +609,7 @@ export default function App() {
 
       {/* Main Content Stage */}
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
-        
-        {/* Dynamic Warning/Instructions on Admin Toggle */}
+        {/* Owner Panel */}
         <AnimatePresence>
           {showAdmin && (
             <motion.div
@@ -849,7 +625,7 @@ export default function App() {
                 onUpdateLeadStatus={handleUpdateLeadStatus}
                 onDeleteLead={handleDeleteLead}
                 affiliateClicks={affiliateClicks}
-                simulatedViews={simulatedViews}
+                simulatedViews={0}
                 posts={posts}
                 onAddPost={handleAddPost}
                 onDeletePost={handleDeletePost}
@@ -858,74 +634,105 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {/* Navigation Tab Switcher */}
-        {(settings.showBlogSection || isOwnerModeEnabled) && (
-          <div className="flex justify-center border-b border-slate-200 mb-8 font-sans">
-            <div className="flex flex-wrap justify-center gap-4 sm:gap-8">
-              <button
-                onClick={() => handleNavigateView('calculator')}
-                className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
-                  currentView === 'calculator'
-                    ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                <Calculator size={16} />
-                <span>{settings.calculatorsTabName || 'Smart Calculators'}</span>
-              </button>
-              <button
-                onClick={() => handleNavigateView('blog')}
-                className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
-                  currentView === 'blog'
-                    ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                <BookOpen size={16} />
-                <span>{settings.blogTabName || 'Resource Hub'}</span>
-                <span className="bg-indigo-100 text-indigo-700 text-[9px] font-bold px-2 py-0.5 rounded-full animate-pulse">
-                  New
-                </span>
-              </button>
-              <button
-                onClick={() => handleNavigateView('about')}
-                className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
-                  currentView === 'about'
-                    ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                <span>About Us</span>
-              </button>
-              <button
-                onClick={() => handleNavigateView('contact')}
-                className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
-                  currentView === 'contact'
-                    ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                <span>Contact & Support</span>
-              </button>
-            </div>
+        {/* Primary Site Navigation with Crawlable Anchor Links */}
+        <nav aria-label="Primary Navigation" className="flex justify-center border-b border-slate-200 mb-8 font-sans">
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-8">
+            <a
+              href={getViewPath('calculator', calculatorType)}
+              onClick={(e) => handleNavigateView('calculator', e)}
+              className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
+                currentView === 'calculator'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Calculator size={16} />
+              <span>{settings.calculatorsTabName || 'Calculators'}</span>
+            </a>
+            <a
+              href="/guides"
+              onClick={(e) => handleNavigateView('blog', e, null)}
+              className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
+                currentView === 'blog'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <BookOpen size={16} />
+              <span>{settings.blogTabName || 'Tax & Business Guides'}</span>
+              <span className="bg-indigo-50 text-indigo-700 text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                {posts.length}
+              </span>
+            </a>
+            <a
+              href="/about"
+              onClick={(e) => handleNavigateView('about', e)}
+              className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
+                currentView === 'about'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <span>About</span>
+            </a>
+            <a
+              href="/editorial-policy"
+              onClick={(e) => handleNavigateView('editorial', e)}
+              className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
+                currentView === 'editorial'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <span>Editorial Policy</span>
+            </a>
+            <a
+              href="/contact"
+              onClick={(e) => handleNavigateView('contact', e)}
+              className={`pb-4 px-2 text-xs sm:text-sm font-semibold border-b-2 transition-all flex items-center gap-2 ${
+                currentView === 'contact'
+                  ? 'border-indigo-600 text-indigo-600'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <span>Contact</span>
+            </a>
           </div>
-        )}
+        </nav>
 
         {currentView === 'about' ? (
-          <AboutPage onNavigateHome={() => handleNavigateView('calculator')} onNavigateToView={(view) => handleNavigateView(view as any)} />
+          <AboutPage
+            onNavigateHome={() => handleNavigateCalculator('gst')}
+            onNavigateToView={(view) => handleNavigateView(view as ViewType)}
+          />
         ) : currentView === 'contact' ? (
-          <ContactPage onNavigateHome={() => handleNavigateView('calculator')} onNavigateToView={(view) => handleNavigateView(view as any)} />
+          <ContactPage
+            onNavigateHome={() => handleNavigateCalculator('gst')}
+            onNavigateToView={(view) => handleNavigateView(view as ViewType)}
+          />
         ) : currentView === 'privacy' ? (
-          <PrivacyPolicyPage onNavigateHome={() => handleNavigateView('calculator')} onNavigateToView={(view) => handleNavigateView(view as any)} />
+          <PrivacyPolicyPage
+            onNavigateHome={() => handleNavigateCalculator('gst')}
+            onNavigateToView={(view) => handleNavigateView(view as ViewType)}
+          />
         ) : currentView === 'terms' ? (
-          <TermsPage onNavigateHome={() => handleNavigateView('calculator')} onNavigateToView={(view) => handleNavigateView(view as any)} />
+          <TermsPage
+            onNavigateHome={() => handleNavigateCalculator('gst')}
+            onNavigateToView={(view) => handleNavigateView(view as ViewType)}
+          />
         ) : currentView === 'disclaimer' ? (
-          <DisclaimerPage onNavigateHome={() => handleNavigateView('calculator')} onNavigateToView={(view) => handleNavigateView(view as any)} />
+          <DisclaimerPage
+            onNavigateHome={() => handleNavigateCalculator('gst')}
+            onNavigateToView={(view) => handleNavigateView(view as ViewType)}
+          />
         ) : currentView === 'editorial' ? (
-          <EditorialPolicyPage onNavigateHome={() => handleNavigateView('calculator')} onNavigateToView={(view) => handleNavigateView(view as any)} />
+          <EditorialPolicyPage
+            onNavigateHome={() => handleNavigateCalculator('gst')}
+            onNavigateToView={(view) => handleNavigateView(view as ViewType)}
+          />
         ) : currentView === 'calculator' ? (
           <>
-            {/* Category Segmented Pill Bar */}
+            {/* Category Filter Bar */}
             <div className="max-w-4xl mx-auto mb-8 font-sans">
               <div className="flex flex-wrap justify-center gap-1.5 p-1 bg-slate-100 rounded-2xl max-w-2xl mx-auto">
                 <button
@@ -937,7 +744,15 @@ export default function App() {
                   }`}
                 >
                   <span>All Tools</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${activeCategoryTab === 'all' ? 'bg-indigo-50 text-indigo-600 font-bold' : 'bg-slate-200 text-slate-600'}`}>9</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                      activeCategoryTab === 'all'
+                        ? 'bg-indigo-50 text-indigo-600 font-bold'
+                        : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    9
+                  </span>
                 </button>
                 <button
                   onClick={() => setActiveCategoryTab('tax')}
@@ -948,8 +763,16 @@ export default function App() {
                   }`}
                 >
                   <Sparkles size={14} className="text-indigo-500" />
-                  <span>Tax Lab</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${activeCategoryTab === 'tax' ? 'bg-indigo-50 text-indigo-600 font-bold' : 'bg-slate-200 text-slate-600'}`}>4</span>
+                  <span>Indian Tax</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                      activeCategoryTab === 'tax'
+                        ? 'bg-indigo-50 text-indigo-600 font-bold'
+                        : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    4
+                  </span>
                 </button>
                 <button
                   onClick={() => setActiveCategoryTab('business')}
@@ -960,8 +783,16 @@ export default function App() {
                   }`}
                 >
                   <DollarSign size={14} className="text-emerald-500" />
-                  <span>Business</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${activeCategoryTab === 'business' ? 'bg-indigo-50 text-indigo-600 font-bold' : 'bg-slate-200 text-slate-600'}`}>5</span>
+                  <span>Business Finance</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                      activeCategoryTab === 'business'
+                        ? 'bg-indigo-50 text-indigo-600 font-bold'
+                        : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    5
+                  </span>
                 </button>
                 {isAuthorized && (
                   <button
@@ -974,13 +805,12 @@ export default function App() {
                   >
                     <Star size={14} className="text-amber-500" />
                     <span>Roadmap</span>
-                    <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full font-bold animate-pulse">New</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Spacious Grid based on activeCategoryTab */}
+            {/* Crawlable Tool Selector Grid */}
             <div className="max-w-4xl mx-auto mb-10 font-sans">
               <AnimatePresence mode="wait">
                 <motion.div
@@ -994,9 +824,9 @@ export default function App() {
                   {/* Tax Tools */}
                   {(activeCategoryTab === 'all' || activeCategoryTab === 'tax') && (
                     <>
-                      {/* GST */}
-                      <button
-                        onClick={() => handleNavigateCalculator('gst')}
+                      <a
+                        href="/"
+                        onClick={(e) => handleNavigateCalculator('gst', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'gst'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1004,22 +834,34 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'gst' ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'gst' ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'
+                            }`}
+                          >
                             <Percent size={18} />
                           </div>
-                          {calculatorType === 'gst' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'gst' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">GST Breakdown</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'gst' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Breakdown CGST, SGST, & IGST under current Indian tax slabs.
+                          <span className="block font-bold text-sm">GST Calculator</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'gst' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Split CGST, SGST, and IGST across 0%, 5%, 12%, 18%, and 28% slabs.
                           </p>
                         </div>
-                      </button>
+                      </a>
 
-                      {/* Income Tax */}
-                      <button
-                        onClick={() => handleNavigateCalculator('income-tax')}
+                      <a
+                        href="/calculators/income-tax"
+                        onClick={(e) => handleNavigateCalculator('income-tax', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'income-tax'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1027,22 +869,36 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'income-tax' ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'income-tax'
+                                ? 'bg-indigo-500 text-white'
+                                : 'bg-indigo-50 text-indigo-600'
+                            }`}
+                          >
                             <Calculator size={18} />
                           </div>
-                          {calculatorType === 'income-tax' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'income-tax' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">Income Tax</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'income-tax' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Instantly compare tax liabilities under New vs Old regimes.
+                          <span className="block font-bold text-sm">Income Tax (FY 25-27)</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'income-tax' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Compare New vs. Old Tax Regimes with ₹75,000 standard deduction and Sec 87A rebate.
                           </p>
                         </div>
-                      </button>
+                      </a>
 
-                      {/* TDS (194J) */}
-                      <button
-                        onClick={() => handleNavigateCalculator('tds')}
+                      <a
+                        href="/calculators/tds"
+                        onClick={(e) => handleNavigateCalculator('tds', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'tds'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1050,22 +906,34 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'tds' ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'tds' ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'
+                            }`}
+                          >
                             <ShieldAlert size={18} />
                           </div>
-                          {calculatorType === 'tds' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'tds' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">TDS (Sec 194J)</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'tds' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Estimate withholding tax on professional & technical contracts.
+                          <span className="block font-bold text-sm">TDS (Sec 194J)</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'tds' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Calculate withholding tax on professional and technical fees excluding GST.
                           </p>
                         </div>
-                      </button>
+                      </a>
 
-                      {/* HRA */}
-                      <button
-                        onClick={() => handleNavigateCalculator('hra')}
+                      <a
+                        href="/calculators/hra"
+                        onClick={(e) => handleNavigateCalculator('hra', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'hra'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1073,27 +941,39 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'hra' ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'hra' ? 'bg-indigo-500 text-white' : 'bg-indigo-50 text-indigo-600'
+                            }`}
+                          >
                             <Home size={18} />
                           </div>
-                          {calculatorType === 'hra' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'hra' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">HRA Exemption</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'hra' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Determine house lease allowances tax-exemption limit under Sec 10(13A).
+                          <span className="block font-bold text-sm">HRA Exemption</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'hra' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Compute Section 10(13A) &amp; Rule 2A tax-exempt rent allowance limits.
                           </p>
                         </div>
-                      </button>
+                      </a>
                     </>
                   )}
 
-                  {/* Business Tools */}
+                  {/* Business Finance Tools */}
                   {(activeCategoryTab === 'all' || activeCategoryTab === 'business') && (
                     <>
-                      {/* Cost Plus */}
-                      <button
-                        onClick={() => handleNavigateCalculator('costplus')}
+                      <a
+                        href="/calculators/cost-plus"
+                        onClick={(e) => handleNavigateCalculator('costplus', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'costplus'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1101,22 +981,36 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'costplus' ? 'bg-indigo-500 text-white' : 'bg-emerald-50 text-emerald-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'costplus'
+                                ? 'bg-indigo-500 text-white'
+                                : 'bg-emerald-50 text-emerald-600'
+                            }`}
+                          >
                             <TrendingUp size={18} />
                           </div>
-                          {calculatorType === 'costplus' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'costplus' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">Cost-Plus Pricing</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'costplus' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Calculate selling margins, cost markups, and optimized product retail.
+                          <span className="block font-bold text-sm">Cost-Plus Pricing</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'costplus' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Calculate unit selling prices, cost markups, gross margins, and bulk tiers.
                           </p>
                         </div>
-                      </button>
+                      </a>
 
-                      {/* Cash Runway */}
-                      <button
-                        onClick={() => handleNavigateCalculator('runway')}
+                      <a
+                        href="/calculators/runway"
+                        onClick={(e) => handleNavigateCalculator('runway', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'runway'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1124,22 +1018,36 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'runway' ? 'bg-indigo-500 text-white' : 'bg-emerald-50 text-emerald-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'runway'
+                                ? 'bg-indigo-500 text-white'
+                                : 'bg-emerald-50 text-emerald-600'
+                            }`}
+                          >
                             <Calculator size={18} />
                           </div>
-                          {calculatorType === 'runway' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'runway' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">Cash Runway</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'runway' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Calculate survival months based on cash balance reserves & net burn rate.
+                          <span className="block font-bold text-sm">Cash Runway</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'runway' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Model gross vs. net monthly burn rate and projected zero-cash dates.
                           </p>
                         </div>
-                      </button>
+                      </a>
 
-                      {/* Working Capital */}
-                      <button
-                        onClick={() => handleNavigateCalculator('working-capital')}
+                      <a
+                        href="/calculators/working-capital"
+                        onClick={(e) => handleNavigateCalculator('working-capital', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'working-capital'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1147,22 +1055,36 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'working-capital' ? 'bg-indigo-500 text-white' : 'bg-emerald-50 text-emerald-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'working-capital'
+                                ? 'bg-indigo-500 text-white'
+                                : 'bg-emerald-50 text-emerald-600'
+                            }`}
+                          >
                             <Calendar size={18} />
                           </div>
-                          {calculatorType === 'working-capital' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'working-capital' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">Working Capital Gap</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'working-capital' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Track gap days and capital squeezed between sourcing and customer dues.
+                          <span className="block font-bold text-sm">Working Capital Gap</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'working-capital' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Track DIO, DSO, DPO, and Cash Conversion Cycle liquidity gaps.
                           </p>
                         </div>
-                      </button>
+                      </a>
 
-                      {/* Razorpay Fee & Payout */}
-                      <button
-                        onClick={() => handleNavigateCalculator('razorpay-fee')}
+                      <a
+                        href="/calculators/razorpay-fee"
+                        onClick={(e) => handleNavigateCalculator('razorpay-fee', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'razorpay-fee'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1170,22 +1092,36 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'razorpay-fee' ? 'bg-indigo-500 text-white' : 'bg-emerald-50 text-emerald-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'razorpay-fee'
+                                ? 'bg-indigo-500 text-white'
+                                : 'bg-emerald-50 text-emerald-600'
+                            }`}
+                          >
                             <Coins size={18} />
                           </div>
-                          {calculatorType === 'razorpay-fee' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'razorpay-fee' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">Razorpay Payouts</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'razorpay-fee' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Calculate transaction cuts, GST deductions, and net bank settlements.
+                          <span className="block font-bold text-sm">Gateway Fee &amp; Payout</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'razorpay-fee' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Calculate MDR fees, 18% GST on gateway charges, and net bank settlements.
                           </p>
                         </div>
-                      </button>
+                      </a>
 
-                      {/* GST Invoice Generator (Business) */}
-                      <button
-                        onClick={() => handleNavigateCalculator('gst-invoice')}
+                      <a
+                        href="/calculators/gst-invoice"
+                        onClick={(e) => handleNavigateCalculator('gst-invoice', e)}
                         className={`text-left p-5 rounded-2xl border transition-all flex flex-col justify-between h-[140px] group ${
                           calculatorType === 'gst-invoice'
                             ? 'bg-indigo-600 border-indigo-600 text-white shadow-md'
@@ -1193,111 +1129,69 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <div className={`p-2 rounded-xl ${calculatorType === 'gst-invoice' ? 'bg-indigo-500 text-white' : 'bg-emerald-50 text-emerald-600'}`}>
+                          <div
+                            className={`p-2 rounded-xl ${
+                              calculatorType === 'gst-invoice'
+                                ? 'bg-indigo-500 text-white'
+                                : 'bg-emerald-50 text-emerald-600'
+                            }`}
+                          >
                             <FileSpreadsheet size={18} />
                           </div>
-                          {calculatorType === 'gst-invoice' && <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">Active</span>}
+                          {calculatorType === 'gst-invoice' && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-indigo-500 text-white px-2 py-0.5 rounded-md">
+                              Active
+                            </span>
+                          )}
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm">Invoice Generator</h5>
-                          <p className={`text-[11px] mt-1 line-clamp-2 ${calculatorType === 'gst-invoice' ? 'text-indigo-100' : 'text-slate-500'}`}>
-                            Generate tax-compliant invoices with custom Razorpay payment links.
+                          <span className="block font-bold text-sm">GST Invoice Generator</span>
+                          <p
+                            className={`text-[11px] mt-1 line-clamp-2 ${
+                              calculatorType === 'gst-invoice' ? 'text-indigo-100' : 'text-slate-500'
+                            }`}
+                          >
+                            Create itemized GST-compliant PDF invoices directly in your browser.
                           </p>
                         </div>
-                      </button>
+                      </a>
                     </>
                   )}
 
-                  {/* Future Roadmap Section */}
+                  {/* Owner Roadmap Tab */}
                   {activeCategoryTab === 'roadmap' && isAuthorized && (
                     <>
-                      {/* SIP Investment */}
                       <div className="text-left p-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 flex flex-col justify-between h-[140px]">
                         <div className="flex items-center justify-between w-full">
                           <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
                             <TrendingUp size={18} />
                           </div>
-                          <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Planned Q3</span>
+                          <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">
+                            Planned
+                          </span>
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm text-slate-700">SIP & Mutual Funds</h5>
+                          <span className="block font-bold text-sm text-slate-700">SIP &amp; Mutual Funds</span>
                           <p className="text-[11px] mt-1 text-slate-400 line-clamp-2">
-                            Compound investment growth and dynamic wealth projections.
+                            Compound investment growth and XIRR return modeling.
                           </p>
                         </div>
                       </div>
-
-                      {/* FD & PPF */}
-                      <div className="text-left p-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 flex flex-col justify-between h-[140px]">
-                        <div className="flex items-center justify-between w-full">
-                          <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
-                            <Calculator size={18} />
-                          </div>
-                          <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Planned Q3</span>
-                        </div>
-                        <div>
-                          <h5 className="font-bold text-sm text-slate-700">FD Yield & PPF</h5>
-                          <p className="text-[11px] mt-1 text-slate-400 line-clamp-2">
-                            Estimate fixed deposit maturity yields & public provident fund gains.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Loans & EMI */}
                       <div className="text-left p-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 flex flex-col justify-between h-[140px]">
                         <div className="flex items-center justify-between w-full">
                           <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
                             <Calendar size={18} />
                           </div>
-                          <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Planned Q4</span>
+                          <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">
+                            Planned
+                          </span>
                         </div>
                         <div>
-                          <h5 className="font-bold text-sm text-slate-700">Loans & Amortized EMI</h5>
+                          <span className="block font-bold text-sm text-slate-700">Loans &amp; Amortized EMI</span>
                           <p className="text-[11px] mt-1 text-slate-400 line-clamp-2">
-                            Analyze housing, auto, and personal debt payments.
+                            Analyze business term loan, home loan, and working capital EMI schedules.
                           </p>
                         </div>
-                      </div>
-
-                      {/* CTC In-Hand */}
-                      <div className="text-left p-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 flex flex-col justify-between h-[140px]">
-                        <div className="flex items-center justify-between w-full">
-                          <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
-                            <DollarSign size={18} />
-                          </div>
-                          <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Planned Q4</span>
-                        </div>
-                        <div>
-                          <h5 className="font-bold text-sm text-slate-700">CTC In-Hand & EPF</h5>
-                          <p className="text-[11px] mt-1 text-slate-400 line-clamp-2">
-                            Deconstruct salary structures to compute actual in-hand payouts.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Health & Fitness */}
-                      <div className="text-left p-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 flex flex-col justify-between h-[140px]">
-                        <div className="flex items-center justify-between w-full">
-                          <div className="p-2 rounded-xl bg-amber-50 text-amber-600">
-                            <Star size={18} />
-                          </div>
-                          <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Planned</span>
-                        </div>
-                        <div>
-                          <h5 className="font-bold text-sm text-slate-700">Health & Calorie Index</h5>
-                          <p className="text-[11px] mt-1 text-slate-400 line-clamp-2">
-                            Quick calculations for Body Mass Index, metabolic activity, and calories.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Suggest Box */}
-                      <div className="text-center p-5 rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/40 flex flex-col justify-center items-center h-[140px]">
-                        <Sparkles size={20} className="text-indigo-500 animate-pulse mb-1.5" />
-                        <h5 className="font-bold text-xs text-indigo-950">Have a suggestion?</h5>
-                        <p className="text-[10px] text-indigo-700 mt-1 max-w-[180px] mx-auto">
-                          Submit requested utility ideas to our planning team.
-                        </p>
                       </div>
                     </>
                   )}
@@ -1305,23 +1199,21 @@ export default function App() {
               </AnimatePresence>
             </div>
 
+            {/* Active Calculator Header & Workspace */}
             {calculatorType === 'gst' && (
               <>
-                {/* SEO Intro Title Pitch */}
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <Sparkles size={12} className="text-indigo-600" />
-                    Instant SGST, CGST, and IGST breakdowns
+                    CGST, SGST &amp; IGST Invoice Calculations
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    {settings.gstTitle || 'Accurate Online GST Calculator Tool'}
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {settings.gstTitle || CALCULATOR_META.gst.h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    {settings.gstSubtitle || 'Toggle between additive or subtractive rates, select custom brackets, and generate tax-compliant invoice receipts instantly. 100% compliant with the latest government slabs.'}
+                    {settings.gstSubtitle || CALCULATOR_META.gst.intro}
                   </p>
                 </div>
-
-                {/* GST Calculator component block */}
                 <GstCalculator
                   onHistoryChange={handleAddCalculation}
                   savedCalculations={history}
@@ -1332,30 +1224,23 @@ export default function App() {
 
             {calculatorType === 'costplus' && (
               <>
-                {/* Cost-Plus Calculator SEO Header */}
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <DollarSign size={12} className="text-indigo-600" />
-                    Variable Production & Profit Margin Optimizations
+                    Unit Costing &amp; Gross Margin Analysis
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    {settings.costPlusTitle || 'Cost-Plus Pricing Calculator'}
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {settings.costPlusTitle || CALCULATOR_META.costplus.h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    {settings.costPlusSubtitle || 'Easily optimize unit selling prices, profit markups, and margins. Automatically calculate volume discounts, build bulk tier price sheets, and export breakdowns instantly.'}
+                    {settings.costPlusSubtitle || CALCULATOR_META.costplus.intro}
                   </p>
                 </div>
-
-                {/* Cost-Plus Calculator component block */}
                 <CostPlusCalculator
                   onHistoryChange={handleAddCostPlusCalculation}
                   savedCalculations={costPlusHistory}
                   onClearHistory={handleClearCostPlusHistory}
                   zohoLink={settings.zohoLink}
-                />
-                <RazorpayPromo
-                  affiliateUrl={settings.razorpayLink}
-                  onTrackClick={handleTrackAffiliateClick}
                 />
               </>
             )}
@@ -1365,24 +1250,24 @@ export default function App() {
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <Sparkles size={12} className="text-indigo-600" />
-                    New vs Old Regime Comparison (FY 2025-26)
+                    FY 2025-26 &amp; FY 2026-27 Statutory Slabs
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    Income Tax Calculator (New vs. Old Regime)
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {CALCULATOR_META['income-tax'].h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    Calculate your exact income tax liability under both regimes. Compare standard deductions, rebate under section 87A, cess, and find the most tax-efficient regime for your salary automatically.
+                    {CALCULATOR_META['income-tax'].intro}
                   </p>
                 </div>
-                <IncomeTaxCalculator onNavigateToHra={() => {
-                  setCalculatorType('hra');
-                  setTimeout(() => {
-                    const el = document.getElementById('hra-calculator');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                  }, 100);
-                }} />
+                <IncomeTaxCalculator
+                  onNavigateToHra={() => {
+                    handleNavigateCalculator('hra');
+                    setTimeout(() => {
+                      const el = document.getElementById('hra-calculator');
+                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                  }}
+                />
               </>
             )}
 
@@ -1391,13 +1276,13 @@ export default function App() {
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <ShieldCheck size={12} className="text-indigo-600" />
-                    Vendor Payments & Compliance Tracking
+                    CBDT Circular 23/2017 Compliance
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    TDS Calculator for Professional Fees (Sec 194J)
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {CALCULATOR_META.tds.h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    Instantly calculate TDS for professional/technical fees under Section 194J. Ensure compliant tax deductions excluding the GST component with custom limits and director payment guidelines.
+                    {CALCULATOR_META.tds.intro}
                   </p>
                 </div>
                 <TdsCalculator />
@@ -1409,13 +1294,13 @@ export default function App() {
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <Home size={12} className="text-indigo-600" />
-                    Salaried Tax Deductions & Exemptions
+                    Rule 2A Salaried Tax Exemption
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    HRA Exemption Calculator (Sec 10(13A))
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {CALCULATOR_META.hra.h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    Maximize your tax savings. Calculate the exact tax-exempt portion of your House Rent Allowance using the three regulatory clauses. Determine your taxable HRA automatically.
+                    {CALCULATOR_META.hra.intro}
                   </p>
                 </div>
                 <HraCalculator />
@@ -1427,22 +1312,18 @@ export default function App() {
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <DollarSign size={12} className="text-indigo-600" />
-                    Capital Runway & Burn Rate Optimization
+                    Burn Rate &amp; Liquidity Planning
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    Startup Cash Runway Calculator
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {CALCULATOR_META.runway.h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    Determine how many months of operational runway your business or startup has based on liquid reserves and net burn rate. Toggle interactive sliders to plan cost-reductions and growth goals.
+                    {CALCULATOR_META.runway.intro}
                   </p>
                 </div>
                 <RunwayCalculator
                   razorpayLink={settings.razorpayLink}
                   zohoLink={settings.zohoLink}
-                />
-                <RazorpayPromo
-                  affiliateUrl={settings.razorpayLink}
-                  onTrackClick={handleTrackAffiliateClick}
                 />
               </>
             )}
@@ -1452,22 +1333,18 @@ export default function App() {
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <Calendar size={12} className="text-indigo-600" />
-                    Cash Conversion Cycle & Capital Squeezes
+                    Cash Conversion Cycle &amp; Working Capital
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    Working Capital Gap Calculator
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {CALCULATOR_META['working-capital'].h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    Calculate the operational cash flow gap between paying suppliers for raw materials and receiving payments from clients. Identify tied-up capital and bridge funding needs instantly.
+                    {CALCULATOR_META['working-capital'].intro}
                   </p>
                 </div>
                 <WorkingCapitalCalculator
                   razorpayLink={settings.razorpayLink}
                   zohoLink={settings.zohoLink}
-                />
-                <RazorpayPromo
-                  affiliateUrl={settings.razorpayLink}
-                  onTrackClick={handleTrackAffiliateClick}
                 />
               </>
             )}
@@ -1477,13 +1354,13 @@ export default function App() {
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <Coins size={12} className="text-indigo-600" />
-                    Transaction Fee & Bank Settlement Estimations
+                    MDR Fees &amp; 18% GST Deduction Breakdown
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    Razorpay Fee & Payout Calculator
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {CALCULATOR_META['razorpay-fee'].h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    Sellers, freelancers, and businesses: calculate standard processing charges, GST deductions, and net payouts, or reverse calculate how much to invoice your client to keep 100% of your earnings.
+                    {CALCULATOR_META['razorpay-fee'].intro}
                   </p>
                 </div>
                 <RazorpayFeeCalculator
@@ -1498,13 +1375,13 @@ export default function App() {
                 <div className="text-center max-w-2xl mx-auto mb-10">
                   <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 font-display text-[10px] sm:text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                     <FileSpreadsheet size={12} className="text-indigo-600" />
-                    GST Invoice & Fast Settlements Hub
+                    Rule 46 Compliant Browser Invoice Builder
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-none sm:leading-tight">
-                    GST Invoice & Payment Link Generator
-                  </h2>
+                  <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
+                    {CALCULATOR_META['gst-invoice'].h1}
+                  </h1>
                   <p className="text-slate-600 text-xs sm:text-sm mt-3 leading-relaxed">
-                    Instantly generate professional GST invoices for your clients. Input line items, compute tax splits, and generate customized Razorpay collection links to collect payments globally.
+                    {CALCULATOR_META['gst-invoice'].intro}
                   </p>
                 </div>
                 <GstInvoiceGenerator
@@ -1514,16 +1391,65 @@ export default function App() {
               </>
             )}
 
-            {/* In-Content Native Banner Ad slot */}
-            {settings.showAdSense !== false && !showAdmin && !passcodeModalOpen && !legalModalOpen && (
-              <AdSenseUnit 
-                slotId="in-content-native" 
-                format="banner" 
-                adsenseClientId={settings.adsenseClientId} 
-              />
-            )}
+            {/* Educational Companion Reference Guide & FAQs (Always Ahead of Partner Directory) */}
+            <SnoopingSEO type={calculatorType} />
 
-            {/* Affiliate comparison section */}
+            {/* Related Editorial Handbooks Strip */}
+            <section className="max-w-4xl mx-auto mt-14 mb-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                    Further Reading
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-display font-bold text-slate-900 mt-0.5">
+                    Related Statutory &amp; Compliance Guides
+                  </h2>
+                </div>
+                <a
+                  href="/guides"
+                  onClick={(e) => handleNavigateView('blog', e, null)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors"
+                >
+                  <span>Browse all {posts.length} guides</span>
+                  <ArrowRight size={14} />
+                </a>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {relatedGuidesForCalculator.map((guide) => (
+                  <a
+                    key={guide.id}
+                    href={`/guides/${guide.slug}`}
+                    onClick={(e) => handleNavigateGuide(guide.slug, e)}
+                    className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-indigo-300 hover:shadow-sm transition-all flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                          {guide.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
+                          <Clock size={11} />
+                          {guide.readTime}
+                        </span>
+                      </div>
+                      <h3 className="font-display font-bold text-sm text-slate-900 group-hover:text-indigo-700 transition-colors leading-snug">
+                        {guide.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
+                        {guide.excerpt}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 mt-4">
+                      Read Guide
+                      <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+
+            {/* Disclosed Accounting Software Directory */}
             {settings.showAffiliateSection !== false && (
               <AffiliateSection
                 zohoLink={settings.zohoLink}
@@ -1534,7 +1460,7 @@ export default function App() {
               />
             )}
 
-            {/* Consultation list and lead capture form */}
+            {/* Optional Consultation Section */}
             {settings.showSponsorSection === true && (
               <ConsultationSection
                 customConsultationLink={settings.customConsultationLink}
@@ -1542,269 +1468,248 @@ export default function App() {
                 onTrackBooking={handleTrackSponsorBooking}
               />
             )}
-
-            {/* Sidebar-style Square Ad Banner in a neat grid (Placed dynamically here for monetization density) */}
-            {settings.showAdSense !== false && !showAdmin && !passcodeModalOpen && !legalModalOpen && (
-              <div className="max-w-2xl mx-auto">
-                <AdSenseUnit 
-                  slotId="sidebar-square" 
-                  format="square" 
-                  adsenseClientId={settings.adsenseClientId} 
-                />
-              </div>
-            )}
-
-            {/* Extensive SEO FAQ & Compliance Guides */}
-            <SnoopingSEO type={calculatorType} />
           </>
-        ) : (settings.showBlogSection || isOwnerModeEnabled) ? (
+        ) : (
           <BlogPage
             posts={posts}
             settings={settings}
             selectedSlug={currentBlogSlug}
             onSelectSlug={setCurrentBlogSlug}
-            onNavigateToCalculator={() => {
-              setCurrentView('calculator');
-              if (!settings.showAffiliateSection) {
-                const updated = { ...settings, showAffiliateSection: true };
-                setSettings(updated);
-                localStorage.setItem('simplytools_settings', JSON.stringify(updated));
-              }
-              
-              // Robust scroll helper with retry and sticky header offset
-              const scrollToSection = () => {
-                const el = document.getElementById('accounting-software');
-                if (el) {
-                  // Calculate scroll position accounting for the sticky header (approx 80px offset)
-                  const headerOffset = 80;
-                  const elementPosition = el.getBoundingClientRect().top + window.scrollY;
-                  const offsetPosition = elementPosition - headerOffset;
-                  
-                  window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                  });
-                  return true;
-                }
-                return false;
-              };
-
-              // Try immediately, and retry with backoffs to guarantee success
-              setTimeout(() => {
-                if (!scrollToSection()) {
-                  setTimeout(scrollToSection, 150);
-                }
-              }, 150);
+            onNavigateToCalculator={(calc) => {
+              handleNavigateCalculator(calc || 'gst');
             }}
           />
-        ) : (
-          <>
-            {/* Fallback to calculator if someone tries to reach blog when disabled */}
-            <GstCalculator
-              onHistoryChange={handleAddCalculation}
-              savedCalculations={history}
-              onClearHistory={handleClearHistory}
-            />
-            {settings.showAffiliateSection !== false && (
-              <AffiliateSection
-                zohoLink={settings.zohoLink}
-                vyaparLink={settings.vyaparLink}
-                giddhLink={settings.giddhLink}
-                tallyLink={settings.tallyLink}
-                onTrackClick={handleTrackAffiliateClick}
-              />
-            )}
-            <SnoopingSEO type={calculatorType} />
-          </>
         )}
-
       </main>
 
-      {/* Elegant informative Footer */}
+      {/* Site Footer with Clean Crawlable Links */}
       <footer className="bg-slate-900 text-slate-400 text-xs py-12 border-t border-slate-800 font-sans">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
-            
-            {/* Column 1: Publisher Branding & Mission */}
+            {/* Column 1: Publisher Identity */}
             <div>
-              <div className="flex items-center gap-2.5 mb-4">
+              <a
+                href="/"
+                onClick={(e) => handleNavigateCalculator('gst', e)}
+                className="flex items-center gap-2.5 mb-4 w-fit"
+              >
                 <Logo variant="mark" size={30} />
                 <span className="font-display font-bold text-white text-base tracking-tight leading-none">
-                  simply<span className="relative inline-block text-white">tools<span className="absolute left-0 -bottom-0.5 w-full h-[2.5px] bg-[#A2EDD0] rounded-full"></span></span>
+                  simply
+                  <span className="relative inline-block text-white">
+                    tools
+                    <span className="absolute left-0 -bottom-0.5 w-full h-[2.5px] bg-[#A2EDD0] rounded-full"></span>
+                  </span>
                 </span>
-              </div>
+              </a>
               <p className="text-slate-400 text-[11px] leading-relaxed">
-                SimplyTools is a digital financial and tax calculation portal providing mathematically audited, statutory-aligned estimation utilities for freelancers, chartered accountants, startups, and small business owners across India.
+                SimplyTools is an independent Indian financial calculator and compliance reference portal built for MSMEs, freelancers, startups, and salaried taxpayers. All calculations run locally in your browser.
               </p>
               <div className="mt-3 flex items-center gap-2 text-[10px] text-emerald-400 font-mono">
                 <ShieldCheck size={14} />
-                <span>CBDT & GST Council Circular Compliant</span>
+                <span>Aligned with CGST Act &amp; Income Tax Act</span>
               </div>
             </div>
 
             {/* Column 2: Financial Calculators */}
             <div>
               <h4 className="font-display font-semibold text-white text-xs uppercase tracking-wider mb-3">
-                Financial Utilities
+                Calculators
               </h4>
               <ul className="space-y-2 text-[11px]">
                 <li>
-                  <button onClick={() => handleNavigateCalculator('gst')} className="hover:text-white transition-colors text-slate-300">
-                    GST Rate Splitter (CGST/SGST/IGST)
-                  </button>
+                  <a href="/" onClick={(e) => handleNavigateCalculator('gst', e)} className="hover:text-white transition-colors text-slate-300">
+                    GST Calculator (CGST / SGST / IGST)
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateCalculator('costplus')} className="hover:text-white transition-colors text-slate-300">
-                    Cost-Plus Pricing & Profit Margins
-                  </button>
+                  <a href="/calculators/income-tax" onClick={(e) => handleNavigateCalculator('income-tax', e)} className="hover:text-white transition-colors text-slate-300">
+                    Income Tax Calculator (FY 2025-27)
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateCalculator('income-tax')} className="hover:text-white transition-colors text-slate-300">
-                    Income Tax Slabs (New vs. Old Regime)
-                  </button>
+                  <a href="/calculators/tds" onClick={(e) => handleNavigateCalculator('tds', e)} className="hover:text-white transition-colors text-slate-300">
+                    TDS Calculator (Sec 194J / 194C)
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateCalculator('tds')} className="hover:text-white transition-colors text-slate-300">
-                    TDS Rates & CBDT Sec 194J/194C Rules
-                  </button>
+                  <a href="/calculators/hra" onClick={(e) => handleNavigateCalculator('hra', e)} className="hover:text-white transition-colors text-slate-300">
+                    HRA Exemption Calculator (Sec 10(13A))
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateCalculator('hra')} className="hover:text-white transition-colors text-slate-300">
-                    HRA Rent Exemption Calculator
-                  </button>
+                  <a href="/calculators/cost-plus" onClick={(e) => handleNavigateCalculator('costplus', e)} className="hover:text-white transition-colors text-slate-300">
+                    Cost-Plus Pricing &amp; Margin Calculator
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateCalculator('runway')} className="hover:text-white transition-colors text-slate-300">
-                    Startup Cash Runway & Net Burn
-                  </button>
+                  <a href="/calculators/runway" onClick={(e) => handleNavigateCalculator('runway', e)} className="hover:text-white transition-colors text-slate-300">
+                    Startup Cash Runway &amp; Burn Rate
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateCalculator('working-capital')} className="hover:text-white transition-colors text-slate-300">
-                    Working Capital Gap Estimator
-                  </button>
+                  <a href="/calculators/working-capital" onClick={(e) => handleNavigateCalculator('working-capital', e)} className="hover:text-white transition-colors text-slate-300">
+                    Working Capital Gap &amp; Cash Cycle
+                  </a>
+                </li>
+                <li>
+                  <a href="/calculators/razorpay-fee" onClick={(e) => handleNavigateCalculator('razorpay-fee', e)} className="hover:text-white transition-colors text-slate-300">
+                    Payment Gateway Fee Calculator
+                  </a>
+                </li>
+                <li>
+                  <a href="/calculators/gst-invoice" onClick={(e) => handleNavigateCalculator('gst-invoice', e)} className="hover:text-white transition-colors text-slate-300">
+                    Free GST Tax Invoice Generator
+                  </a>
                 </li>
               </ul>
             </div>
 
-            {/* Column 3: Comparison & Tutorials */}
+            {/* Column 3: Featured Compliance Guides */}
             <div>
               <h4 className="font-display font-semibold text-white text-xs uppercase tracking-wider mb-3">
-                Resource & Guides
+                Popular Tax Guides
               </h4>
               <ul className="space-y-2 text-[11px]">
                 <li>
-                  <button onClick={() => handleNavigateView('blog')} className="hover:text-white transition-colors text-slate-300 text-left">
-                    Zoho Books vs. Vyapar Comparison
-                  </button>
+                  <a
+                    href="/guides/gst-return-filing-calendar-gstr-1-gstr-3b-due-dates"
+                    onClick={(e) => handleNavigateGuide('gst-return-filing-calendar-gstr-1-gstr-3b-due-dates', e)}
+                    className="hover:text-white transition-colors text-slate-300"
+                  >
+                    GST Return Filing Calendar (GSTR-1 &amp; 3B)
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateView('blog')} className="hover:text-white transition-colors text-slate-300 text-left">
-                    SGST, CGST & IGST Place of Supply Rules
-                  </button>
+                  <a
+                    href="/guides/gst-input-tax-credit-guide-gstr-2b-reconciliation"
+                    onClick={(e) => handleNavigateGuide('gst-input-tax-credit-guide-gstr-2b-reconciliation', e)}
+                    className="hover:text-white transition-colors text-slate-300"
+                  >
+                    GST Input Tax Credit &amp; GSTR-2B Guide
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateView('blog')} className="hover:text-white transition-colors text-slate-300 text-left">
-                    GST Invoice Rules & Mandatory Formats 2026
-                  </button>
+                  <a
+                    href="/guides/salaried-employee-tax-optimization-old-vs-new-regime"
+                    onClick={(e) => handleNavigateGuide('salaried-employee-tax-optimization-old-vs-new-regime', e)}
+                    className="hover:text-white transition-colors text-slate-300"
+                  >
+                    Old vs. New Tax Regime Break-Even Analysis
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateView('blog')} className="hover:text-white transition-colors text-slate-300 text-left">
-                    Software Troubleshooting Guides (Zoho/Vyapar/Giddh)
-                  </button>
+                  <a
+                    href="/guides/presumptive-taxation-section-44ad-44ada-freelancers-small-business"
+                    onClick={(e) => handleNavigateGuide('presumptive-taxation-section-44ad-44ada-freelancers-small-business', e)}
+                    className="hover:text-white transition-colors text-slate-300"
+                  >
+                    Section 44AD &amp; 44ADA Presumptive Taxation
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/guides/msme-section-43bh-45-day-payment-rule-working-capital-guide"
+                    onClick={(e) => handleNavigateGuide('msme-section-43bh-45-day-payment-rule-working-capital-guide', e)}
+                    className="hover:text-white transition-colors text-slate-300"
+                  >
+                    MSME Section 43B(h) 45-Day Payment Rule
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/guides/gst-invoice-rules-2026"
+                    onClick={(e) => handleNavigateGuide('gst-invoice-rules-2026', e)}
+                    className="hover:text-white transition-colors text-slate-300"
+                  >
+                    GST Invoice Rules &amp; Rule 46 Checklist
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/guides"
+                    onClick={(e) => handleNavigateView('blog', e, null)}
+                    className="hover:text-white transition-colors text-indigo-400 font-semibold"
+                  >
+                    View All {posts.length} Guides →
+                  </a>
                 </li>
               </ul>
             </div>
 
-            {/* Column 4: Publisher Policies & Compliance */}
+            {/* Column 4: Policies & Editorial Transparency */}
             <div>
               <h4 className="font-display font-semibold text-white text-xs uppercase tracking-wider mb-3">
-                Publisher Policies & Info
+                About &amp; Policies
               </h4>
               <ul className="space-y-2 text-[11px]">
                 <li>
-                  <button onClick={() => handleNavigateView('about')} className="hover:text-white transition-colors text-slate-300">
-                    About Us & Mission
-                  </button>
+                  <a href="/about" onClick={(e) => handleNavigateView('about', e)} className="hover:text-white transition-colors text-slate-300">
+                    About SimplyTools
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateView('contact')} className="hover:text-white transition-colors text-slate-300">
-                    Contact Us & Support Desk
-                  </button>
+                  <a href="/editorial-policy" onClick={(e) => handleNavigateView('editorial', e)} className="hover:text-white transition-colors text-slate-300">
+                    Editorial &amp; Fact-Checking Policy
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateView('editorial')} className="hover:text-white transition-colors text-slate-300">
-                    Editorial & E-E-A-T Standards
-                  </button>
+                  <a href="/contact" onClick={(e) => handleNavigateView('contact', e)} className="hover:text-white transition-colors text-slate-300">
+                    Contact &amp; Corrections Desk
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateView('privacy')} className="hover:text-white transition-colors text-slate-300">
-                    Privacy Policy & Cookie Disclosures
-                  </button>
+                  <a href="/privacy" onClick={(e) => handleNavigateView('privacy', e)} className="hover:text-white transition-colors text-slate-300">
+                    Privacy Policy &amp; Cookie Notice
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateView('terms')} className="hover:text-white transition-colors text-slate-300">
+                  <a href="/terms" onClick={(e) => handleNavigateView('terms', e)} className="hover:text-white transition-colors text-slate-300">
                     Terms of Service
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button onClick={() => handleNavigateView('disclaimer')} className="hover:text-white transition-colors text-slate-300">
-                    Statutory & Financial Disclaimer
-                  </button>
+                  <a href="/disclaimer" onClick={(e) => handleNavigateView('disclaimer', e)} className="hover:text-white transition-colors text-slate-300">
+                    Financial &amp; Tax Disclaimer
+                  </a>
                 </li>
               </ul>
             </div>
-
           </div>
 
           <div className="flex flex-col sm:flex-row justify-between items-center pt-8 gap-4">
-            <span className="text-[11px] text-slate-500 font-mono">
-              {settings.footerText || '© 2026 SimplyTools • Built for Precision Financial Calculations & AdSense Compliance.'}
+            <span className="text-[11px] text-slate-500">
+              {settings.footerText || DEFAULT_FOOTER_TEXT}
             </span>
             <div className="flex flex-wrap gap-3 text-[11px] font-medium items-center justify-center">
-              <button 
-                onClick={() => handleNavigateView('about')}
-                className="text-slate-400 hover:text-indigo-400 transition-colors underline"
-              >
-                About Us
-              </button>
+              <a href="/about" onClick={(e) => handleNavigateView('about', e)} className="text-slate-400 hover:text-indigo-400 transition-colors underline">
+                About
+              </a>
               <span className="text-slate-700">•</span>
-              <button 
-                onClick={() => handleNavigateView('contact')}
-                className="text-slate-400 hover:text-indigo-400 transition-colors underline"
-              >
+              <a href="/contact" onClick={(e) => handleNavigateView('contact', e)} className="text-slate-400 hover:text-indigo-400 transition-colors underline">
                 Contact
-              </button>
+              </a>
               <span className="text-slate-700">•</span>
-              <button 
-                onClick={() => handleNavigateView('privacy')}
-                className="text-slate-400 hover:text-indigo-400 transition-colors underline"
-              >
+              <a href="/privacy" onClick={(e) => handleNavigateView('privacy', e)} className="text-slate-400 hover:text-indigo-400 transition-colors underline">
                 Privacy Policy
-              </button>
+              </a>
               <span className="text-slate-700">•</span>
-              <button 
-                onClick={() => handleNavigateView('terms')}
-                className="text-slate-400 hover:text-indigo-400 transition-colors underline"
-              >
-                Terms of Service
-              </button>
+              <a href="/terms" onClick={(e) => handleNavigateView('terms', e)} className="text-slate-400 hover:text-indigo-400 transition-colors underline">
+                Terms
+              </a>
               <span className="text-slate-700">•</span>
-              <button 
-                onClick={() => handleNavigateView('disclaimer')}
-                className="text-slate-400 hover:text-indigo-400 transition-colors underline"
-              >
+              <a href="/disclaimer" onClick={(e) => handleNavigateView('disclaimer', e)} className="text-slate-400 hover:text-indigo-400 transition-colors underline">
                 Disclaimer
-              </button>
+              </a>
             </div>
           </div>
         </div>
       </footer>
 
-      {/* Passcode Entry Modal for Admin Protection */}
+      {/* Owner Passcode Modal */}
       <AnimatePresence>
         {passcodeModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1813,7 +1718,6 @@ export default function App() {
               onClick={() => setPasscodeModalOpen(false)}
             />
 
-            {/* Modal Card */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -1824,26 +1728,27 @@ export default function App() {
               <button
                 onClick={() => setPasscodeModalOpen(false)}
                 className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors"
+                aria-label="Close modal"
               >
                 <X size={18} />
               </button>
 
               <div className="flex flex-col items-center text-center mt-2">
                 <div className="w-12 h-12 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 mb-4 border border-indigo-100">
-                  <Lock size={22} className="animate-pulse" />
+                  <Lock size={22} />
                 </div>
-                
+
                 <h3 className="font-display font-bold text-slate-900 text-lg">
                   Owner Passcode Required
                 </h3>
                 <p className="text-slate-500 text-xs mt-1.5 max-w-xs leading-relaxed">
-                  The Owner Control Panel contains private customer leads, conversion stats, and ad settings. Please verify ownership.
+                  Enter your site administrator passcode to open the editorial and configuration panel.
                 </p>
 
                 <form onSubmit={handleVerifyPasscode} className="w-full mt-6 space-y-4">
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-500 text-left uppercase tracking-wider mb-1.5">
-                      Enter Admin Passcode
+                      Admin Passcode
                     </label>
                     <input
                       type="password"
@@ -1868,15 +1773,6 @@ export default function App() {
                     Unlock Console
                   </button>
                 </form>
-
-                <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 mt-5 w-full text-left">
-                  <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Demo Passcode Hint
-                  </span>
-                  <p className="text-slate-600 text-xs mt-0.5 font-medium">
-                    The default passcode is <code className="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-100/50 font-mono font-bold text-[11px]">admin123</code>. You can customize this passcode anytime inside the "Settings" tab of the panel once unlocked.
-                  </p>
-                </div>
               </div>
             </motion.div>
           </div>
@@ -1884,12 +1780,10 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {legalModalOpen && (
-          <LegalModal isOpen={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
-        )}
+        {legalModalOpen && <LegalModal isOpen={legalModalOpen} onClose={() => setLegalModalOpen(false)} />}
       </AnimatePresence>
 
-      {/* Cookie Consent Banner */}
+      {/* Cookie Notice Banner */}
       <AnimatePresence>
         {!cookieConsent && (
           <motion.div
@@ -1903,17 +1797,20 @@ export default function App() {
                 <ShieldCheck size={16} />
               </div>
               <div className="flex-1">
-                <h4 className="font-display font-bold text-white text-xs">Cookie Consent & Ad Privacy</h4>
+                <h4 className="font-display font-bold text-white text-xs">Cookie &amp; Privacy Notice</h4>
                 <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                  We partner with Google AdSense to show personalized or non-personalized ads on this site. Please review and accept our cookie usage and privacy guidelines. Learn more in our{' '}
-                  <button
-                    onClick={() => {
-                      setLegalModalOpen(true);
+                  SimplyTools stores your calculator preferences locally and uses Google AdSense cookies to keep these utilities free. Review details in our{' '}
+                  <a
+                    href="/privacy"
+                    onClick={(e) => {
+                      setCookieConsent(true);
+                      localStorage.setItem('gst_cookie_consent', 'true');
+                      handleNavigateView('privacy', e);
                     }}
                     className="text-indigo-400 hover:underline inline font-semibold"
                   >
                     Privacy Policy
-                  </button>
+                  </a>
                   .
                 </p>
                 <div className="flex items-center gap-2 mt-3">
@@ -1924,7 +1821,7 @@ export default function App() {
                     }}
                     className="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow-sm transition-colors active:scale-95"
                   >
-                    Accept Cookies
+                    Accept
                   </button>
                   <button
                     onClick={() => {
@@ -1941,7 +1838,6 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
-
     </div>
   );
 }

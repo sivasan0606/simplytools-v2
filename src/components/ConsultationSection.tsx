@@ -208,12 +208,8 @@ export default function ConsultationSection({
                 </div>
                 <h4 className="font-display font-bold text-white text-base">Inquiry Submitted Successfully!</h4>
                 <p className="text-xs text-slate-300 mt-2 max-w-xs mx-auto">
-                  We have cataloged your tax request. Our partnered CAs will call or email you within 2 business hours.
+                  Thank you for your inquiry. Your request details have been recorded.
                 </p>
-                <div className="mt-4 flex items-center gap-1.5 text-[10px] text-slate-400 bg-slate-900/50 px-3 py-1.5 rounded border border-slate-700/50">
-                  <Clock size={12} className="text-emerald-400" />
-                  <span>Lead Commission logged in your Admin Dashboard</span>
-                </div>
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -322,7 +318,6 @@ export default function ConsultationSection({
             )}
           </AnimatePresence>
 
-          {/* Booked Notification Tracker Toast */}
           <AnimatePresence>
             {bookedConsultant && (
               <motion.div
@@ -331,7 +326,7 @@ export default function ConsultationSection({
                 exit={{ opacity: 0 }}
                 className="absolute inset-x-6 bottom-4 bg-emerald-500 text-slate-950 font-display text-xs font-semibold p-2 rounded-lg flex items-center justify-center gap-1 shadow-md"
               >
-                <span>Lead Booking track complete (₹250.00 earned)!</span>
+                <span>Consultation request initiated for {bookedConsultant}.</span>
               </motion.div>
             )}
           </AnimatePresence>

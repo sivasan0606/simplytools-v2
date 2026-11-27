@@ -63,7 +63,7 @@ export default function LegalModal({ isOpen, onClose }: LegalModalProps) {
                 Disclaimer, Liability Protections & Legal Terms
               </h2>
               <p className="text-slate-400 text-[10px] sm:text-xs">
-                Last updated & verified: July 13, 2026 • Version 1.1.0-Compliance
+                Last updated &amp; verified: November 26, 2026 • Version 1.2.0
               </p>
             </div>
           </div>
@@ -186,7 +186,7 @@ export default function LegalModal({ isOpen, onClose }: LegalModalProps) {
                   We display curated comparison directories, exclusive coupons, and click-through redirect buttons for leading third-party accounting and billing applications (including, but not limited to, platforms like Vyapar App, Zoho Books, Giddh, and Tally Prime). 
                 </p>
                 <p className="text-[11px] leading-relaxed">
-                  When you click on our featured &quot;Claim Offer&quot; links, follow embedded redirects, or apply our specific discount coupon codes during registration, Sivasan (the owner-operator of SimplyTools) may receive affiliate referral credits, financial commissions, or strategic bonuses directly from the corresponding software vendors.
+                  When you click on our featured &quot;Visit Website&quot; links, follow embedded redirects, or apply partner codes during registration, SimplyTools may receive referral credits or commissions directly from the corresponding software vendors at no extra cost to you.
                 </p>
               </div>
 
@@ -219,7 +219,7 @@ export default function LegalModal({ isOpen, onClose }: LegalModalProps) {
             <div className="space-y-4">
               <h3 className="text-slate-900 font-display font-bold text-sm flex items-center gap-2 border-b border-slate-100 pb-2">
                 <FileText size={16} className="text-indigo-600" />
-                4. Comprehensive Privacy Policy & Google AdSense Compliance Disclosures
+                4. Privacy Policy &amp; Advertising Cookie Disclosures
               </h3>
               <p>
                 <strong>4.1 Introduction & Consent:</strong> At SimplyTools (simplytools.in), accessible from our website, one of our main priorities is the privacy of our visitors. This Privacy Policy document outlines the types of information collected and recorded by SimplyTools and how we utilize it. By continuing to use our website, you hereby consent to our Privacy Policy and agree to its terms.

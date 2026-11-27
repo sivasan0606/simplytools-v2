@@ -4,47 +4,56 @@
  */
 
 import React, { useState } from 'react';
-import { ShieldCheck, Mail, Building2, BookOpen, Lock, Scale, FileText, CheckCircle2, ArrowLeft, Send, Sparkles, HelpCircle, AlertTriangle, ExternalLink } from 'lucide-react';
+import { ShieldCheck, Mail, Building2, Lock, Scale, FileText, CheckCircle2, ArrowLeft, Send, Sparkles, AlertTriangle, ExternalLink } from 'lucide-react';
 
 interface NavigationProps {
   onNavigateHome: () => void;
   onNavigateToView: (view: string) => void;
 }
 
+function HomeBackLink({ onNavigateHome }: { onNavigateHome: () => void }) {
+  return (
+    <a
+      href="/"
+      onClick={(e) => {
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
+          e.preventDefault();
+          onNavigateHome();
+        }
+      }}
+      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 transition-colors"
+    >
+      <ArrowLeft size={14} /> Back to Calculators Hub
+    </a>
+  );
+}
+
 // 1. ABOUT US PAGE
 export function AboutPage({ onNavigateHome, onNavigateToView }: NavigationProps) {
   return (
     <div className="max-w-4xl mx-auto py-8 font-sans space-y-8">
-      {/* Breadcrumb */}
-      <button
-        onClick={onNavigateHome}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
-      >
-        <ArrowLeft size={14} /> Back to Calculators Hub
-      </button>
+      <HomeBackLink onNavigateHome={onNavigateHome} />
 
-      {/* Hero Header */}
       <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-sm space-y-4">
         <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
           <Building2 size={14} /> About SimplyTools
         </div>
         <h1 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          Empowering Indian Businesses & Professionals with Precision Financial Intelligence
+          Independent Financial Calculators &amp; Indian Tax Compliance Guides
         </h1>
         <p className="text-slate-600 text-sm leading-relaxed max-w-3xl">
-          SimplyTools (simplytools.in) is a premier digital financial and tax calculation portal engineered to provide instant, mathematically verified, and statutory-aligned calculations for freelancers, chartered accountants, startups, and small business owners across India.
+          SimplyTools (simplytools.in) is an independent Indian financial utility and compliance publication built for small business owners, freelancers, salaried taxpayers, and startup founders. Every calculator and statutory guide on this site is maintained against active Government of India tax circulars, Finance Act provisions, and GST Council notifications.
         </p>
       </div>
 
-      {/* Core Mission & Value Proposition */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-2">
           <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-bold">
             <ShieldCheck size={20} />
           </div>
-          <h3 className="font-display font-bold text-slate-900 text-base">Statutory Accuracy</h3>
-          <p className="text-slate-500 text-xs leading-relaxed">
-            All GST splits, TDS thresholds, and Income Tax slabs are rigorously audited against official Central Board of Direct Taxes (CBDT) and GST Council notifications.
+          <h2 className="font-display font-bold text-slate-900 text-base">Statutory Accuracy</h2>
+          <p className="text-slate-600 text-xs leading-relaxed">
+            Formulas for CGST/SGST/IGST splits, FY 2025-26 &amp; FY 2026-27 Section 115BAC Income Tax slabs, Section 194J TDS exclusions, and Rule 2A HRA caps are cross-checked against official CBDT and CBIC notifications.
           </p>
         </div>
 
@@ -52,9 +61,9 @@ export function AboutPage({ onNavigateHome, onNavigateToView }: NavigationProps)
           <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center font-bold">
             <Lock size={20} />
           </div>
-          <h3 className="font-display font-bold text-slate-900 text-base">100% Privacy First</h3>
-          <p className="text-slate-500 text-xs leading-relaxed">
-            All calculations execute locally inside your web browser. We never collect, transmit, or store your private sales numbers, PAN details, or customer amounts on remote servers.
+          <h2 className="font-display font-bold text-slate-900 text-base">Local Browser Privacy</h2>
+          <p className="text-slate-600 text-xs leading-relaxed">
+            Every calculation executes client-side inside your browser. Your invoice amounts, salary components, client GSTINs, and burn rates are never uploaded to or logged on remote servers.
           </p>
         </div>
 
@@ -62,54 +71,59 @@ export function AboutPage({ onNavigateHome, onNavigateToView }: NavigationProps)
           <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center font-bold">
             <Sparkles size={20} />
           </div>
-          <h3 className="font-display font-bold text-slate-900 text-base">Zero Bloatware</h3>
-          <p className="text-slate-500 text-xs leading-relaxed">
-            No forced registrations or paywalls. Simply enter your numbers and get clean, exportable PDF receipts, break-even graphs, and place-of-supply tax splits instantly.
+          <h2 className="font-display font-bold text-slate-900 text-base">Transparent &amp; Free Access</h2>
+          <p className="text-slate-600 text-xs leading-relaxed">
+            All nine calculators and eighteen practical compliance guides are openly accessible without paywalls or mandatory account signups.
           </p>
         </div>
       </div>
 
-      {/* Detailed Editorial & Operational Process */}
       <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-sm space-y-6">
-        <h2 className="text-2xl font-display font-bold text-slate-900">Our Financial Engineering & Review Team</h2>
+        <h2 className="text-2xl font-display font-bold text-slate-900">How We Maintain Formulas &amp; Content</h2>
         <p className="text-slate-600 text-sm leading-relaxed">
-          The team behind SimplyTools consists of experienced software developers, tax researchers, and financial analysts dedicated to eliminating ambiguity from business math. Every tool algorithm is built using standard mathematical formulas published by regulatory authorities:
+          Indian direct and indirect tax rules evolve every financial year through the Union Budget, GST Council meetings, and CBDT/CBIC circulars. Our engineering and editorial desks follow a structured review cycle:
         </p>
 
         <div className="space-y-4 text-xs sm:text-sm text-slate-700">
           <div className="flex gap-3 items-start bg-slate-50 p-4 rounded-2xl border border-slate-100">
             <CheckCircle2 size={18} className="text-indigo-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-slate-900 block mb-0.5">GST Calculation Mechanics (CGST / SGST / IGST):</span>
-              Formulae adhere to Rule 46 of CGST Rules 2017, separating intra-state supply (50/50 central and state share) from inter-state integrated tax obligations.
+              <span className="font-bold text-slate-900 block mb-0.5">Union Budget &amp; Finance Act Audits:</span>
+              Following each annual Union Budget, our Income Tax, TDS, and HRA engines are audited and updated—including the ₹4 Lakh basic exemption, ₹12 Lakh Section 87A rebate with marginal relief, and ₹75,000 standard deduction under Section 115BAC.
             </div>
           </div>
 
           <div className="flex gap-3 items-start bg-slate-50 p-4 rounded-2xl border border-slate-100">
             <CheckCircle2 size={18} className="text-indigo-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-slate-900 block mb-0.5">TDS Deductions (CBDT Circular No. 23/2017):</span>
-              Our TDS tool strictly follows CBDT directives, excluding the GST tax component from withholding tax deductions whenever GST is itemized separately on client invoices.
+              <span className="font-bold text-slate-900 block mb-0.5">GST &amp; CBDT Circular Verification:</span>
+              Invoice templates and TDS calculations adhere directly to Rule 46 of CGST Rules 2017, Rule 36(4) GSTR-2B matching, and CBDT Circular No. 23/2017 (excluding GST from TDS base values).
             </div>
           </div>
 
           <div className="flex gap-3 items-start bg-slate-50 p-4 rounded-2xl border border-slate-100">
             <CheckCircle2 size={18} className="text-indigo-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-slate-900 block mb-0.5">Income Tax Slabs & Union Budget Updates:</span>
-              Updated annually to incorporate Union Budget provisions, including the enhanced ₹75,000 Standard Deduction under Section 16(ia) for salaried employees.
+              <span className="font-bold text-slate-900 block mb-0.5">Worked Examples Over Generic Summaries:</span>
+              Every editorial guide in our Resource Hub includes realistic Indian rupee case studies, exact statutory section citations, and common compliance pitfalls.
             </div>
           </div>
         </div>
 
         <div className="pt-6 border-t border-slate-100 flex flex-wrap gap-4 items-center justify-between">
-          <span className="text-xs text-slate-500 font-medium">Have questions or found a calculation bug?</span>
-          <button
-            onClick={() => onNavigateToView('contact')}
+          <span className="text-xs text-slate-600 font-medium">Spotted a recent circular update or have a question?</span>
+          <a
+            href="/contact"
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                e.preventDefault();
+                onNavigateToView('contact');
+              }
+            }}
             className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-xs"
           >
-            Contact Support Team
-          </button>
+            Contact Editorial &amp; Support Desk
+          </a>
         </div>
       </div>
     </div>
@@ -129,39 +143,50 @@ export function ContactPage({ onNavigateHome }: NavigationProps) {
 
   return (
     <div className="max-w-3xl mx-auto py-8 font-sans space-y-8">
-      <button
-        onClick={onNavigateHome}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
-      >
-        <ArrowLeft size={14} /> Back to Calculators Hub
-      </button>
+      <HomeBackLink onNavigateHome={onNavigateHome} />
 
       <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-sm space-y-6">
         <div>
           <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-            <Mail size={14} /> Contact & Support
+            <Mail size={14} /> Contact &amp; Editorial Support
           </div>
           <h1 className="text-3xl font-display font-bold text-slate-900 tracking-tight">
-            We&apos;re Here to Help
+            Get in Touch with SimplyTools
           </h1>
-          <p className="text-slate-500 text-xs sm:text-sm mt-2 leading-relaxed">
-            Have feedback on our tax tools, noticed a statutory rule update, or need assistance? Reach out to our technical desk and we will respond within 24–48 business hours.
+          <p className="text-slate-600 text-xs sm:text-sm mt-2 leading-relaxed">
+            Report a statutory tax update, suggest a new calculator, or request an editorial correction. You can email our editorial desk directly at{' '}
+            <a href="mailto:sivasan0606@gmail.com" className="text-indigo-600 font-semibold underline">
+              sivasan0606@gmail.com
+            </a>{' '}
+            or use the inquiry form below.
           </p>
         </div>
 
         {submitted ? (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-2">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-3">
             <CheckCircle2 size={36} className="text-emerald-600 mx-auto" />
-            <h3 className="font-display font-bold text-emerald-950 text-base">Message Received!</h3>
+            <h2 className="font-display font-bold text-emerald-950 text-base">Message Draft Prepared</h2>
             <p className="text-emerald-800 text-xs max-w-md mx-auto leading-relaxed">
-              Thank you for contacting SimplyTools. Our compliance support team will review your inquiry and get back to you via email shortly.
+              To ensure direct delivery without server-side form storage, click below to open your email client addressed to our support desk, or email <strong>sivasan0606@gmail.com</strong> directly.
             </p>
-            <button
-              onClick={() => { setSubmitted(false); setForm({ name: '', email: '', subject: '', message: '' }); }}
-              className="text-xs text-emerald-700 font-bold underline mt-2 inline-block"
-            >
-              Send another message
-            </button>
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
+              <a
+                href={`mailto:sivasan0606@gmail.com?subject=${encodeURIComponent(form.subject || 'SimplyTools Inquiry')}&body=${encodeURIComponent(`From: ${form.name} (${form.email})\n\n${form.message}`)}`}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-xl inline-flex items-center gap-1.5"
+              >
+                <Mail size={14} /> Send via Email Client
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitted(false);
+                  setForm({ name: '', email: '', subject: '', message: '' });
+                }}
+                className="text-xs text-emerald-800 font-bold underline px-3 py-2"
+              >
+                Reset Form
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
@@ -198,7 +223,7 @@ export function ContactPage({ onNavigateHome }: NavigationProps) {
                 required
                 value={form.subject}
                 onChange={e => setForm({ ...form, subject: e.target.value })}
-                placeholder="e.g. GST Calculator feedback or software query"
+                placeholder="e.g. Calculator feedback, statutory correction, or feature request"
                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
@@ -210,7 +235,7 @@ export function ContactPage({ onNavigateHome }: NavigationProps) {
                 required
                 value={form.message}
                 onChange={e => setForm({ ...form, message: e.target.value })}
-                placeholder="Describe your query or feedback in detail..."
+                placeholder="Describe your query, correction, or feedback in detail..."
                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
               />
             </div>
@@ -219,19 +244,21 @@ export function ContactPage({ onNavigateHome }: NavigationProps) {
               type="submit"
               className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 w-full sm:w-auto"
             >
-              <Send size={14} /> Send Message
+              <Send size={14} /> Prepare Inquiry
             </button>
           </form>
         )}
 
-        <div className="border-t border-slate-100 pt-6 mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-500">
+        <div className="border-t border-slate-100 pt-6 mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-600">
           <div>
-            <span className="font-bold text-slate-800 block mb-0.5">Email Contact:</span>
-            <span className="font-mono text-indigo-600">sivasan0606@gmail.com</span>
+            <span className="font-bold text-slate-800 block mb-0.5">Direct Email:</span>
+            <a href="mailto:sivasan0606@gmail.com" className="font-mono text-indigo-600 hover:underline">
+              sivasan0606@gmail.com
+            </a>
           </div>
           <div>
-            <span className="font-bold text-slate-800 block mb-0.5">Response Time:</span>
-            <span>24 - 48 Hours (Monday to Friday, 9am - 6pm IST)</span>
+            <span className="font-bold text-slate-800 block mb-0.5">Response Window:</span>
+            <span>Monday to Friday, 9:00 AM – 6:00 PM IST (24–48 business hours)</span>
           </div>
         </div>
       </div>
@@ -243,73 +270,68 @@ export function ContactPage({ onNavigateHome }: NavigationProps) {
 export function PrivacyPolicyPage({ onNavigateHome }: NavigationProps) {
   return (
     <div className="max-w-4xl mx-auto py-8 font-sans space-y-8">
-      <button
-        onClick={onNavigateHome}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
-      >
-        <ArrowLeft size={14} /> Back to Calculators Hub
-      </button>
+      <HomeBackLink onNavigateHome={onNavigateHome} />
 
       <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-sm space-y-6 text-slate-700 text-xs sm:text-sm leading-relaxed">
         <div className="border-b border-slate-100 pb-4">
           <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
-            <Lock size={14} /> Privacy & Data Transparency
+            <Lock size={14} /> Privacy &amp; Data Transparency
           </div>
           <h1 className="text-3xl font-display font-bold text-slate-900 tracking-tight">
             Privacy Policy
           </h1>
-          <p className="text-slate-400 text-xs mt-1 font-mono">
-            Last Updated: July 2026 • Compliant with Google AdSense Policies & Digital Personal Data Protection (DPDP) Act 2023
+          <p className="text-slate-500 text-xs mt-1 font-mono">
+            Last Updated: November 26, 2026 • Aligned with India DPDP Act &amp; Google Publisher Policies
           </p>
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">1. Introduction & Core Privacy Guarantee</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">1. Introduction &amp; Client-Side Processing Guarantee</h2>
           <p>
-            At SimplyTools (&quot;simplytools.in&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;), protecting the privacy of our visitors is paramount. This Privacy Policy outlines the types of information collected and recorded by SimplyTools and how we utilize it.
+            At SimplyTools (&quot;simplytools.in&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;), protecting visitor privacy is foundational. This Privacy Policy describes what data is processed when you visit our website and how advertising cookies and local storage work.
           </p>
           <p className="bg-indigo-50/60 border border-indigo-100 p-3.5 rounded-xl text-indigo-950 font-medium">
-            <strong>Key Data Protection Principle:</strong> All financial and tax calculations (GST amounts, salary brackets, HRA rent figures, startup burn rates) are processed entirely inside your local web browser. We do NOT store, log, or transmit your individual calculation inputs to external databases or remote servers.
+            <strong>Core Privacy Architecture:</strong> All financial and tax calculations (GST amounts, salary figures, HRA rent inputs, invoice drafts, and burn rates) run locally inside your browser. We do not collect, transmit, or store your financial calculator inputs on remote servers.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">2. Google AdSense & Third-Party Advertising Vendors</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">2. Google AdSense &amp; Third-Party Advertising Cookies</h2>
           <p>
-            SimplyTools displays advertisements served by Google AdSense and third-party advertising networks. Google uses cookies to serve ads based on a user&apos;s prior visits to our website or other websites on the Internet.
+            SimplyTools uses Google AdSense to help fund free access to our calculators and tax guides. Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior visits to this website or other websites on the Internet.
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
-            <li>Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to our site and/or other sites on the Internet.</li>
-            <li>Users may opt out of personalized advertising by visiting <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">Google Ads Settings</a>.</li>
-            <li>Alternatively, users can opt out of third-party vendors&apos; use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">www.aboutads.info</a>.</li>
+            <li>Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to SimplyTools and/or other sites on the Internet.</li>
+            <li>You may opt out of personalized advertising at any time via <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">Google Ads Settings</a>.</li>
+            <li>You may also opt out of third-party vendors&apos; use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">www.aboutads.info</a>.</li>
           </ul>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">3. Log Files & Standard Web Analytics</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">3. Standard Infrastructure Log Files</h2>
           <p>
-            SimplyTools follows a standard procedure of using log files. These files log visitors when they visit websites. The information collected by log files includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks. This information is used solely for analyzing trends, administering the site, tracking users&apos; movement on the website, and gathering demographic information. None of this data is linked to personally identifiable information.
+            Like most websites hosted on global edge networks (such as Cloudflare Pages), basic HTTP access metadata—such as IP address, browser type, timestamp, and referring URL—is processed transiently for DDoS protection, caching, and uptime security.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">4. Cookies and Web Storage</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">4. Browser Local Storage</h2>
           <p>
-            SimplyTools uses browser <code className="bg-slate-100 px-1 py-0.5 rounded font-mono text-indigo-700 text-[11px]">localStorage</code> to store non-sensitive user preferences locally (such as your chosen active calculator tab, saved calculation log history, and cookie consent preferences). These preferences remain in your local browser storage and can be cleared anytime by clearing your browser cache.
+            SimplyTools uses browser <code className="bg-slate-100 px-1 py-0.5 rounded font-mono text-indigo-700 text-[11px]">localStorage</code> solely to retain non-sensitive convenience state on your own device (such as your recent local GST calculation history and cookie banner acknowledgement). You can erase this at any time from your browser settings.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">5. Third-Party Links & Software Referrals</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">5. External Links &amp; Partner Referrals</h2>
           <p>
-            Our website contains links to third-party software platforms (e.g., Vyapar, Zoho Books, Giddh, Tally Prime, Razorpay). Please note that once you leave our site via these partner links, we have no control over the privacy practices or terms of those external sites. We encourage you to read the privacy policies of any third-party software you choose to register for.
+            Our guides link to official government portals (such as gst.gov.in and incometax.gov.in) as well as third-party accounting software providers. External websites operate under their own privacy policies and terms.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">6. Contact Information</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">6. Contact for Privacy Inquiries</h2>
           <p>
-            If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us at <span className="font-mono font-bold text-indigo-600">sivasan0606@gmail.com</span>.
+            For privacy questions or data inquiries, email <a href="mailto:sivasan0606@gmail.com" className="font-mono font-bold text-indigo-600 underline">sivasan0606@gmail.com</a>.
           </p>
         </section>
       </div>
@@ -321,61 +343,56 @@ export function PrivacyPolicyPage({ onNavigateHome }: NavigationProps) {
 export function TermsPage({ onNavigateHome }: NavigationProps) {
   return (
     <div className="max-w-4xl mx-auto py-8 font-sans space-y-8">
-      <button
-        onClick={onNavigateHome}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
-      >
-        <ArrowLeft size={14} /> Back to Calculators Hub
-      </button>
+      <HomeBackLink onNavigateHome={onNavigateHome} />
 
       <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-sm space-y-6 text-slate-700 text-xs sm:text-sm leading-relaxed">
         <div className="border-b border-slate-100 pb-4">
           <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
-            <Scale size={14} /> Legal Terms & Conditions
+            <Scale size={14} /> Legal Terms &amp; Conditions
           </div>
           <h1 className="text-3xl font-display font-bold text-slate-900 tracking-tight">
             Terms of Service
           </h1>
-          <p className="text-slate-400 text-xs mt-1 font-mono">
-            Effective Date: July 2026
+          <p className="text-slate-500 text-xs mt-1 font-mono">
+            Last Updated: November 26, 2026
           </p>
         </div>
 
         <section className="space-y-3">
           <h2 className="text-base font-bold text-slate-900 font-display">1. Acceptance of Terms</h2>
           <p>
-            By accessing or using SimplyTools (&quot;simplytools.in&quot;), you agree to be legally bound by these Terms of Service, all applicable laws and regulations in India, and agree that you are responsible for compliance with any applicable local laws.
+            By accessing or using SimplyTools (&quot;simplytools.in&quot;), you agree to abide by these Terms of Service and applicable Indian laws.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">2. Educational & Estimation Purpose Disclaimer</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">2. Educational &amp; Estimation Scope</h2>
           <p>
-            The calculation tools provided on SimplyTools (including GST breakdowns, Cost-Plus markup calculators, Income Tax projections, TDS deductions under CBDT rules, HRA exemptions, and Startup Cash Runway) are strictly for preliminary, educational, and self-estimation reference.
+            All calculators and articles on SimplyTools—including GST breakdowns, Cost-Plus pricing, Income Tax comparisons, TDS calculations, HRA exemptions, and Startup Runway—are provided strictly for educational and preliminary self-estimation purposes.
           </p>
           <p className="bg-amber-50 border border-amber-200/60 p-3.5 rounded-xl text-amber-950 font-medium">
-            <strong>CA Consultation Notice:</strong> The calculations generated by this applet do not constitute formal Chartered Accountant (CA) advice, financial advisory, legal tax opinions, or official statutory audit filings. Users should verify final liabilities with a qualified tax consultant prior to submitting GST returns or Income Tax returns.
+            <strong>Professional Advisory Notice:</strong> Nothing on SimplyTools constitutes formal Chartered Accountant (CA) advice, statutory audit certification, or legal tax representation. Verify final returns with a qualified professional before filing.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">3. Sample Payment Links & Invoicing Notice</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">3. Invoice Formatting Utility Notice</h2>
           <p>
-            The GST Invoice Generator and Payment Link Customizer features generate draft invoices and simulated sample links for layout preview purposes only. SimplyTools is not a payment gateway, does not handle customer funds, and does not process financial transactions. Official payments require an account with an RBI-regulated gateway provider.
+            The GST Invoice Generator formats draft PDF invoices inside your browser. SimplyTools is not a payment gateway or GST Suvidha Provider (GSP), does not transmit funds, and does not generate government Invoice Reference Numbers (IRN).
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-base font-bold text-slate-900 font-display">4. Limitation of Liability</h2>
           <p>
-            In no event shall SimplyTools, its owners, or operators be held liable for any statutory fines, interest levies, tax shortfalls, business losses, or audit penalties arising out of the use or inability to use the calculation tools provided on this portal.
+            SimplyTools and its operators shall not be liable for statutory fines, interest levies, filing delays, or commercial losses arising from reliance on calculator estimates or educational summaries.
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-base font-bold text-slate-900 font-display">5. Governing Law</h2>
           <p>
-            These terms and conditions are governed by and construed in accordance with the laws of India, and you irrevocably submit to the exclusive jurisdiction of competent judicial courts in India.
+            These Terms are governed by the laws of India.
           </p>
         </section>
       </div>
@@ -387,34 +404,32 @@ export function TermsPage({ onNavigateHome }: NavigationProps) {
 export function DisclaimerPage({ onNavigateHome }: NavigationProps) {
   return (
     <div className="max-w-4xl mx-auto py-8 font-sans space-y-8">
-      <button
-        onClick={onNavigateHome}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
-      >
-        <ArrowLeft size={14} /> Back to Calculators Hub
-      </button>
+      <HomeBackLink onNavigateHome={onNavigateHome} />
 
       <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-sm space-y-6 text-slate-700 text-xs sm:text-sm leading-relaxed">
         <div className="border-b border-slate-100 pb-4">
           <div className="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
-            <AlertTriangle size={14} /> Statutory & Financial Disclaimer
+            <AlertTriangle size={14} /> Statutory &amp; Financial Disclaimer
           </div>
           <h1 className="text-3xl font-display font-bold text-slate-900 tracking-tight">
-            Financial & Tax Compliance Disclaimer
+            Financial &amp; Tax Compliance Disclaimer
           </h1>
+          <p className="text-slate-500 text-xs mt-1 font-mono">
+            Last Updated: November 26, 2026
+          </p>
         </div>
 
         <div className="space-y-4">
           <p>
-            The information and computational tools provided on <strong>SimplyTools (simplytools.in)</strong> are designed solely for self-educational, general estimation, and productivity reference.
+            The calculators, examples, and articles published on <strong>SimplyTools (simplytools.in)</strong> are intended exclusively for general financial literacy, business planning, and preliminary estimation.
           </p>
 
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm">Key Points to Understand:</h3>
-            <ul className="list-disc pl-5 space-y-2 text-slate-600 text-xs">
-              <li><strong>No Professional CA Relationship:</strong> Use of this website does not create a client-professional relationship between you and SimplyTools or its creators.</li>
-              <li><strong>Frequent Policy Updates:</strong> Tax rates (GST slabs, TDS percentages under Sections 194J/194C, and Income Tax brackets under new Union Budgets) are subject to retro-active modifications by the Government of India. While we strive to maintain complete accuracy, users must verify current rates against official portals like <a href="https://www.gst.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">gst.gov.in</a> and <a href="https://www.incometax.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold">incometax.gov.in</a>.</li>
-              <li><strong>Affiliate Disclosure:</strong> SimplyTools participates in official referral and affiliate partner programs with software providers like Vyapar, Zoho Books, Giddh, Tally Prime, and Razorpay. When you click our partner links or use our referral codes (e.g., Vyapar code 6VDQKQM), we may earn a small referral commission at no additional cost to you. This supports our free calculator availability.</li>
+            <h2 className="font-bold text-slate-900 text-sm">Important Disclosures:</h2>
+            <ul className="list-disc pl-5 space-y-2 text-slate-600 text-xs leading-relaxed">
+              <li><strong>No Professional Client Relationship:</strong> Using this portal does not establish a Chartered Accountant, tax practitioner, or legal advisory relationship.</li>
+              <li><strong>Verify Official Portals:</strong> Tax slabs, GST Council rates, TDS thresholds, and filing deadlines change periodically. Confirm statutory filings directly on <a href="https://www.gst.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold inline-flex items-center gap-0.5">gst.gov.in <ExternalLink size={10} /></a>, <a href="https://www.incometax.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold inline-flex items-center gap-0.5">incometax.gov.in <ExternalLink size={10} /></a>, and <a href="https://cbic-gst.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline font-semibold inline-flex items-center gap-0.5">cbic-gst.gov.in <ExternalLink size={10} /></a>.</li>
+              <li><strong>Affiliate &amp; Advertising Disclosure:</strong> SimplyTools displays Google AdSense advertisements and participates in partner referral programs with selected accounting software providers (including Vyapar, Zoho Books, Giddh, and Razorpay). Outbound commercial partner links are marked with <code className="bg-slate-100 px-1 rounded">rel=&quot;sponsored&quot;</code> and never increase your price.</li>
             </ul>
           </div>
         </div>
@@ -427,50 +442,46 @@ export function DisclaimerPage({ onNavigateHome }: NavigationProps) {
 export function EditorialPolicyPage({ onNavigateHome }: NavigationProps) {
   return (
     <div className="max-w-4xl mx-auto py-8 font-sans space-y-8">
-      <button
-        onClick={onNavigateHome}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
-      >
-        <ArrowLeft size={14} /> Back to Calculators Hub
-      </button>
+      <HomeBackLink onNavigateHome={onNavigateHome} />
 
       <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-sm space-y-6 text-slate-700 text-xs sm:text-sm leading-relaxed">
         <div className="border-b border-slate-100 pb-4">
           <div className="inline-flex items-center gap-2 bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
-            <FileText size={14} /> Editorial Standards & E-E-A-T
+            <FileText size={14} /> Editorial Standards
           </div>
           <h1 className="text-3xl font-display font-bold text-slate-900 tracking-tight">
-            Editorial Guidelines & E-E-A-T Quality Standards
+            Editorial Policy &amp; Fact-Checking Process
           </h1>
-          <p className="text-slate-500 text-xs mt-1">
-            Our commitment to accuracy, objectivity, and statutory compliance in financial publishing.
+          <p className="text-slate-500 text-xs mt-1 font-mono">
+            Last Reviewed: November 26, 2026
           </p>
         </div>
 
         <section className="space-y-3">
           <h2 className="text-base font-bold text-slate-900 font-display">1. Editorial Independence</h2>
           <p>
-            At SimplyTools, all comparison guides, software reviews, and statutory tax explanations are authored independently. While we maintain partner links with software platforms, our reviews objectively present pros, cons, and specific operational use-cases for every product.
+            Every guide, worked numerical example, and software comparison on SimplyTools is written and reviewed independently. Commercial partnerships or referral arrangements never dictate our statutory explanations, tax math, or software trade-off notes.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">2. Verification Against Official Statutory Sources</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">2. Primary Statutory Reference Sources</h2>
           <p>
-            Every guide published on our Resource Hub undergoes multi-tier fact-checking against official Government of India publications:
+            Before publication or annual revision, articles and calculator formulas are verified against official Government of India primary sources:
           </p>
-          <ul className="list-disc pl-5 space-y-1 text-slate-600 text-xs">
-            <li>Central Board of Direct Taxes (CBDT) Circulars & Notifications</li>
-            <li>GST Council Meeting Minutes & Rate Classifications</li>
-            <li>Reserve Bank of India (RBI) Payment Gateway Regulations</li>
-            <li>Central Goods and Services Tax (CGST) Rules, 2017</li>
+          <ul className="list-disc pl-5 space-y-1.5 text-slate-600 text-xs">
+            <li>Income Tax Act, 1961 &amp; Central Board of Direct Taxes (CBDT) Circulars (<a href="https://incometaxindia.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline">incometaxindia.gov.in</a>)</li>
+            <li>Central Goods and Services Tax (CGST) Act, 2017 &amp; CGST Rules (<a href="https://cbic-gst.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline">cbic-gst.gov.in</a>)</li>
+            <li>GST Council Press Releases &amp; Rate Notifications (<a href="https://gstcouncil.gov.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline">gstcouncil.gov.in</a>)</li>
+            <li>Reserve Bank of India (RBI) Payment System &amp; MDR Guidelines (<a href="https://www.rbi.org.in" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline">rbi.org.in</a>)</li>
           </ul>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-slate-900 font-display">3. Corrections and Feedback Loop</h2>
+          <h2 className="text-base font-bold text-slate-900 font-display">3. Ongoing Updates &amp; Corrections Workflow</h2>
           <p>
-            If you identify a numerical discrepancy or outdated policy reference in any of our articles or calculators, please email <span className="font-mono font-bold text-indigo-600">sivasan0606@gmail.com</span>. Corrections are reviewed and published within 24 hours.
+            Each guide displays both its original publication date and its most recent editorial review date. If you notice an outdated threshold, rate slab, or typo anywhere on SimplyTools, please email{' '}
+            <a href="mailto:sivasan0606@gmail.com" className="font-mono font-bold text-indigo-600 underline">sivasan0606@gmail.com</a>. Verified corrections are deployed promptly.
           </p>
         </section>
       </div>

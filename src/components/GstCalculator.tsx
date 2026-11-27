@@ -476,7 +476,7 @@ Calculated on Free GST Calculator Hub`;
                   <div>
                     <strong className="text-slate-500 block">Billed To:</strong>
                     <span className="font-semibold block">{clientName}</span>
-                    <span className="text-slate-400 block">GSTIN: 27AAAAA0000A1Z2 (Simulated)</span>
+                    <span className="text-slate-400 block">GSTIN: 27AAAAA0000A1Z2 (Sample Format)</span>
                   </div>
                   <div className="text-right">
                     <strong className="text-slate-500 block">Place of Supply:</strong>
@@ -521,7 +521,7 @@ Calculated on Free GST Calculator Hub`;
                   <p className="text-xs pt-1 border-t border-slate-200 font-bold text-slate-900">Total Invoice Amount: <span className="font-mono">{formatCurrency(calculation.totalAmount, calculation.currency)}</span></p>
                 </div>
                 <div className="text-[7px] text-slate-400 mt-3 text-center border-t border-slate-100 pt-2 leading-tight">
-                  This compliant e-invoice is simulated inside our free tools app. To print or download this layout, click the "Print / PDF" button above.
+                  This draft invoice preview is generated locally in your browser. Click &quot;Print / PDF&quot; above to save or print a copy.
                 </div>
               </motion.div>
             )}

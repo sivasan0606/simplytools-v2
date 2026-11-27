@@ -4,1472 +4,942 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { BookOpen, HelpCircle, Percent, FileSpreadsheet, ChevronDown, ChevronUp, Coins, CreditCard, DollarSign } from 'lucide-react';
+import { BookOpen, HelpCircle, Percent, FileSpreadsheet, ChevronDown, ChevronUp, Coins, CreditCard } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { CalculatorType } from '../data/siteRoutes';
 
 interface FaqItem {
   question: string;
   answer: string;
-  keywords: string[];
 }
 
-const gstFaqData: FaqItem[] = [
-  {
-    question: "What is the formula to calculate GST?",
-    answer: "To add GST to an amount: GST Amount = Original Cost x (GST Rate / 100). Total Cost = Original Cost + GST Amount. To remove GST from an amount: GST Amount = Total Cost - [Total Cost / {1 + (GST Rate / 100)}]. Net Cost = Total Cost - GST Amount.",
-    keywords: ["GST formula", "how to calculate gst", "formula for gst", "gst calculation formula", "calculate gst online", "add gst online", "remove gst formula"]
-  },
-  {
-    question: "What is the difference between CGST, SGST, and IGST?",
-    answer: "CGST (Central Goods and Services Tax) and SGST (State Goods and Services Tax) are levied on intra-state supply (within the same state), split equally (50-50) between Central and State governments. IGST (Integrated Goods and Services Tax) is levied on inter-state supply (between different states) and goes entirely to the Central government before being distributed based on consumption.",
-    keywords: ["cgst vs sgst", "difference cgst sgst igst", "integrated gst", "cgst sgst igst split", "place of supply gst", "interstate tax rule"]
-  },
-  {
-    question: "Who needs to register for GST in India?",
-    answer: "Any business with an annual turnover exceeding ₹40 Lakhs for goods suppliers (₹20 Lakhs for hilly/northeastern states) or ₹20 Lakhs for service providers must register. In addition, e-commerce sellers, inter-state traders, and casual taxable persons must register regardless of turnover.",
-    keywords: ["gst registration limit", "who needs gst", "turnover threshold", "gst exemption limit", "gst mandate criteria", "gst tax registration threshold"]
-  },
-  {
-    question: "What are the active GST Slabs in India?",
-    answer: "The current major GST slabs are: Exempt/0% (essential items like milk, grains), 5% (tea, spices, life-saving drugs), 18% (smartphones, capital goods, financial services), and 40% (luxury cars, cement, tobacco, high-end electronics).",
-    keywords: ["gst rates india", "gst slabs list", "18 percent gst", "gst tax bracket", "latest active gst slabs", "five percent gst goods"]
-  },
-  {
-    question: "How do I claim a GST Input Tax Credit (ITC)?",
-    answer: "To claim ITC, you must possess a valid tax invoice or debit note, have received the goods/services, filed your GSTR-3B return, and the tax charged must have been paid to the government by your supplier. The invoice details must match GSTR-2B automatically in your portal.",
-    keywords: ["input tax credit", "how to claim itc", "gstr-2b compliance", "claim itc refund", "gst input offset", "supplier gstr filing"]
-  },
-  {
-    question: "Which GST billing software is best for Indian small businesses (MSMEs)?",
-    answer: "For offline-first mobile and desktop billing, Vyapar App is highly popular (you can use referral partner code 6VDQKQM during sign-up). For fully featured cloud-based ledger management, Zoho Books and Giddh are excellent solutions for modern teams, while Tally Prime remains the gold standard for chartered accountants who prefer offline keyboard shortcuts and robust audit trails.",
-    keywords: ["best gst billing software", "vyapar app vs tally", "zoho books vs giddh", "msme accounting india", "top billing app in india", "small business invoice software"]
-  }
-];
-
-const costPlusFaqData: FaqItem[] = [
-  {
-    question: "What is the difference between markup and profit margin?",
-    answer: "Markup is the percentage added to the cost price to determine the selling price. Margin (or Gross Margin) is the percentage of the selling price that is profit. For example, if an item costs ₹100 and sells for ₹150, the markup is 50% (₹50 profit / ₹100 cost), but the margin is 33.3% (₹50 profit / ₹150 selling price).",
-    keywords: ["markup vs margin", "calculate profit margin", "difference markup margin", "markup to margin formula", "profit margin calculator", "markup percentage equation", "gross margin calculation"]
-  },
-  {
-    question: "How do I calculate standard overhead costs for unit pricing?",
-    answer: "To calculate unit overhead cost, sum up all fixed indirect expenses (such as rent, utilities, insurance, software, and administrative salaries) for a specific period (e.g., monthly). Then, divide this total fixed overhead by the estimated number of units you expect to produce or sell during that same period.",
-    keywords: ["overhead calculation", "unit cost overhead", "fixed overhead expenses", "overhead cost per unit", "how to calculate overhead rate", "operating cost allocation"]
-  },
-  {
-    question: "What is a healthy markup rate for retail products?",
-    answer: "While it varies widely by industry, a standard retail markup is often 50% to 100% (known as keystone pricing). High-volume sectors like grocery operate on thin markups (10% to 15%), services and software often have markups of 200% to 500%, and specialty luxury goods can range from 100% to over 300%.",
-    keywords: ["retail markup rate", "typical markup percentage", "keystone pricing standard", "average retail markup", "markup industry standards", "e-commerce product markup"]
-  },
-  {
-    question: "How do bulk order volume discounts affect my unit profit margins?",
-    answer: "Offering volume discounts lowers your per-unit markup, which reduces the gross margin on those specific sales. However, bulk orders often reduce indirect costs (like packaging, shipping, and processing overhead) and increase your total overall profit volume (net profit in currency) while boosting production efficiency.",
-    keywords: ["bulk discount margin", "volume pricing markup", "wholesale pricing tiers", "quantity discount formula", "bulk order pricing strategy", "volume discount profitability"]
-  }
-];
-
-const incomeTaxFaqData: FaqItem[] = [
-  {
-    question: "What are the major changes in the New Tax Regime for FY 2024-25 / FY 2025-26?",
-    answer: "In the New Tax Regime, the Standard Deduction is increased to ₹75,000 (up from ₹50,000). The tax slabs are also optimized, offering higher tax-free limits up to ₹3 Lakhs and reduced tax rates for middle-income groups.",
-    keywords: ["new tax regime slabs", "standard deduction FY 2024-25", "income tax budget updates", "regime comparisons"]
-  },
-  {
-    question: "Which regime is better: Old or New?",
-    answer: "The New Regime has lower tax rates but does not allow major deductions (like 80C, 80D, HRA, Home Loan Interest). The Old Regime is better if you have high investments and deductions exceeding ₹3.75 Lakhs annually. Otherwise, the New Regime is generally more beneficial and easier to file.",
-    keywords: ["old vs new regime", "tax regime comparison", "regime calculator", "deductions old regime"]
-  },
-  {
-    question: "Is Standard Deduction available in both Old and New Tax Regimes?",
-    answer: "Yes, standard deduction is available in both regimes for salaried individuals. In the Old Regime, it is ₹50,000, while in the New Regime, it has been enhanced to ₹75,000 to encourage taxpayers to migrate to the simplified regime.",
-    keywords: ["standard deduction limits", "salaried tax deductions", "flat deduction india"]
-  }
-];
-
-const tdsFaqData: FaqItem[] = [
-  {
-    question: "Do we show or include GST in TDS (Tax Deducted at Source) calculations?",
-    answer: "No! As per CBDT Circular No. 23/2017, where the GST component on services has been indicated separately on the invoice, TDS must be deducted ONLY on the base value/amount of the services. No TDS is to be deducted on the GST component. This prevents double taxation.",
-    keywords: ["gst in tds", "tds on gst component", "cbdt circular 23/2017", "tds base amount", "does tds include gst", "exclude gst from tds"]
-  },
-  {
-    question: "What are the TDS rates on professional and technical services under Section 194J?",
-    answer: "Under Section 194J, professional services (like CAs, legal consultants, doctors) are subject to a 10% TDS rate if the annual transaction exceeds ₹30,000. For technical services, call center operations, and royalty fees, a lower TDS rate of 2% is applicable. If the deductee has no PAN card, a maximum rate of 20% applies.",
-    keywords: ["section 194j rates", "tds professional services", "tds technical fees", "194j threshold", "tds limit india"]
-  },
-  {
-    question: "What is the threshold limit for professional services TDS?",
-    answer: "The single or cumulative transaction threshold for TDS under Section 194J is ₹30,000 per financial year. Once payments to a single professional or consultant exceed ₹30,000, TDS must be deducted. Note: Directors' remuneration is subject to TDS regardless of threshold (no limit applies).",
-    keywords: ["tds threshold 194j", "professional fees limit", "directors remuneration tds limit"]
-  }
-];
-
-const hraFaqData: FaqItem[] = [
-  {
-    question: "How is HRA (House Rent Allowance) tax exemption calculated?",
-    answer: "HRA exemption is calculated as the minimum of three amounts: (1) Actual HRA received from the employer, (2) Actual rent paid minus 10% of basic salary, (3) 50% of basic salary for metro cities (Delhi, Mumbai, Kolkata, Chennai) or 40% for non-metro cities.",
-    keywords: ["hra calculator formula", "section 10(13a) rules", "rent deduction limit", "metro vs non-metro basic"]
-  },
-  {
-    question: "Is landlord PAN card mandatory for claiming HRA tax exemption?",
-    answer: "Yes, if the total rent paid to the landlord exceeds ₹1,00,000 in a financial year, you must submit the landlord's Permanent Account Number (PAN) to your employer to claim HRA tax exemption. If they don't have a PAN, a written declaration must be submitted.",
-    keywords: ["landlord pan for rent", "hra documents needed", "one lakh rent rule"]
-  },
-  {
-    question: "Can I claim HRA if I pay rent to my parents?",
-    answer: "Yes, you can legally claim HRA exemption by paying rent to your parents. However, you must have a formal rent agreement, make banking transfers, and your parents must declare this rent as 'Income from House Property' in their personal income tax returns.",
-    keywords: ["pay rent to parents tax", "hra parental exemption", "legal rent transfer parents"]
-  }
-];
-
-const runwayFaqData: FaqItem[] = [
-  {
-    question: "How is a startup's Cash Runway calculated?",
-    answer: "Cash Runway is calculated using the formula: Cash Runway (Months) = Current Cash Balance ÷ Net Monthly Burn Rate. Net monthly burn is your total monthly expenses minus your total monthly revenues.",
-    keywords: ["cash runway formula", "startup runway months", "net burn rate calculator", "financial runway definition"]
-  },
-  {
-    question: "What is the difference between Gross Burn Rate and Net Burn Rate?",
-    answer: "Gross Burn Rate is the total amount of cash your startup spends each month on operations (rent, salaries, server costs, marketing). Net Burn Rate is the actual cash lost each month, which is: Total Expenses (Gross Burn) minus Total Cash Receipts/Revenues.",
-    keywords: ["gross burn vs net burn", "startup burn rate calculations", "revenue offset burn"]
-  },
-  {
-    question: "What is a healthy startup runway length?",
-    answer: "A standard healthy startup cash runway is typically between 18 to 24 months. This gives founders sufficient time to scale product-market fit, reach profitability, or execute a new fundraising cycle, which usually takes 6 to 9 months to complete.",
-    keywords: ["safe cash runway", "fundraising cycle duration", "vc runway expectations"]
-  }
-];
-
-const workingCapitalFaqData: FaqItem[] = [
-  {
-    question: "What is the Working Capital Gap?",
-    answer: "The Working Capital Gap represents the total amount of current assets (Receivables + Inventory) minus current liabilities (Payables). It shows the net funding required to sustain day-to-day operations before external bank borrowings or lines of credit are introduced.",
-    keywords: ["working capital gap", "net operating assets", "wc gap definition", "funding operational deficits"]
-  },
-  {
-    question: "How does the Cash Conversion Cycle (CCC) affect working capital?",
-    answer: "The Cash Conversion Cycle (CCC) measures the days it takes to turn raw inventory purchases into cash receipts from sales. Formula: CCC = Days Inventory Outstanding (DIO) + Days Sales Outstanding (DSO) - Days Payable Outstanding (DPO). A shorter CCC reduces the working capital gap.",
-    keywords: ["cash conversion cycle formula", "inventory days debtor days", "creditor payable days cycle"]
-  },
-  {
-    question: "How do you optimize or reduce a Working Capital Gap?",
-    answer: "You can optimize your gap by: (1) Accelerating collections from debtors (decreasing DSO), (2) Managing inventory turnover efficiently (decreasing DIO), and (3) Renegotiating credit terms with suppliers to pay later (increasing DPO).",
-    keywords: ["reduce debtor days", "optimize inventory cycle", "extend supplier credit terms"]
-  }
-];
-
-const razorpayFaqData: FaqItem[] = [
-  {
-    question: "How is the Razorpay payment gateway transaction fee calculated?",
-    answer: "Razorpay charges a percentage-based processing fee per transaction. The standard rate is 2% for domestic credit/debit cards, net banking, and wallets, and 3% for international cards, corporate cards, and Amex. To obtain the total fee deduction, you must also add 18% GST on top of the processing fee.",
-    keywords: ["razorpay fees", "gateway transaction cost", "processing commission India"]
-  },
-  {
-    question: "Do payment gateways in India charge GST on transaction fees?",
-    answer: "Yes, under Indian tax regulations, payment gateways must levy 18% Goods and Services Tax (GST) on the commission they charge. For example, if the gateway fee is 2% on a ₹10,000 payment (₹200), the GST on the fee will be 18% of ₹200 (₹36), resulting in a total deduction of ₹236.",
-    keywords: ["gst on payment gateway", "18% gst payment processing", "withholding tax gateway"]
-  },
-  {
-    question: "How does the 'Pass Fee to Client' (Reverse) calculator work?",
-    answer: "If you want to receive exactly your project's target amount (e.g., ₹10,000) in your bank, you must bill your client a higher invoice amount to offset the processor's cut. The reverse formula is: Invoice Amount = Target Net Payout ÷ [1 - (Fee Rate × (1 + GST Rate))]. For standard 2% cards with 18% GST, you would bill ₹10,241.71.",
-    keywords: ["pass fee to client formula", "invoice surcharge", "payment gateway calculator india"]
-  }
-];
-
-const gstInvoiceFaqData: FaqItem[] = [
-  {
-    question: "What are the mandatory fields for a valid GST Tax Invoice in India?",
-    answer: "A valid GST tax invoice must include: (1) Seller's name, address, and GSTIN, (2) Buyer's name, address, and GSTIN (if registered), (3) Unique sequential Invoice Number, (4) Date of issue, (5) Description, quantity, unit, and value of goods/services, (6) Separate breakdown of CGST, SGST, and IGST rates and amounts, and (7) Place of Supply declaration.",
-    keywords: ["mandatory gst invoice fields", "gstin formatting rules", "cgst sgst igst split rules"]
-  },
-  {
-    question: "How do you determine whether to apply CGST + SGST vs IGST?",
-    answer: "This is determined by comparing the Location of the Supplier (the seller's state) and the Place of Supply (the client's billing state). If they are in the same state, it is an intra-state transaction, and you must charge equal parts CGST and SGST (e.g., 9% + 9% for an 18% total). If they are in different states, it is an inter-state transaction, and you must charge full IGST (18%).",
-    keywords: ["place of supply rules", "cgst sgst vs igst state rules", "intra state tax billing"]
-  },
-  {
-    question: "Why should freelancers and small businesses link invoices with Razorpay?",
-    answer: "Manually tracking client transfers is slow and error-prone. Linking digital invoices directly with a unique Razorpay payment link allows clients to settle dues via UPI, credit cards, net banking, or wallets instantly. Razorpay also triggers automated settlement reports matching payments with invoice IDs.",
-    keywords: ["razorpay invoice automation", "freelancer payment collection india", "digital payment links in pdf"]
-  }
-];
+const FAQ_BY_CALCULATOR: Record<CalculatorType, FaqItem[]> = {
+  gst: [
+    {
+      question: 'What is the exact formula to add or remove GST in India?',
+      answer:
+        'To add GST to a base amount (exclusive pricing): GST Amount = Original Cost × (GST Rate ÷ 100), and Total Invoice Value = Original Cost + GST Amount. To separate GST from an all-inclusive price: Base Cost = Total Price ÷ [1 + (GST Rate ÷ 100)], and GST Amount = Total Price − Base Cost.',
+    },
+    {
+      question: 'When should I charge CGST + SGST versus IGST?',
+      answer:
+        'Compare the Location of the Supplier with the Place of Supply (POS). If both fall within the same state or Union Territory (intra-state supply), split the GST rate equally into 50% CGST and 50% SGST/UTGST. If they are in different states, or involve exports/SEZ supplies (inter-state supply), charge 100% under IGST.',
+    },
+    {
+      question: 'Who is legally required to register for GST in India?',
+      answer:
+        'Businesses crossing ₹40 Lakh aggregate annual turnover exclusively in goods (₹20 Lakh in special category states) or ₹20 Lakh in services (₹10 Lakh in special category states) must obtain GST registration. Mandatory registration regardless of turnover also applies to inter-state goods suppliers, reverse-charge payers, and e-commerce sellers.',
+    },
+    {
+      question: 'What are the standard GST rate slabs in India?',
+      answer:
+        'India operates five primary Goods and Services Tax rate tiers: 0% (Exempt essentials such as fresh milk and unbranded grains), 5% (household staples, tea, spices, life-saving medicines), 12% (processed foods, standard business-class items, select apparel/footwear), 18% (most professional services, IT, electronics, and capital goods), and 28% (luxury goods, automobiles, and demerit items, occasionally plus Compensation Cess).',
+    },
+    {
+      question: 'What conditions must be satisfied to claim Input Tax Credit (ITC)?',
+      answer:
+        'Under Section 16(2) and Rule 36(4) of the CGST Rules, you must hold a valid tax invoice or debit note, have received the goods or services, verify that the invoice appears in your auto-drafted monthly Form GSTR-2B, confirm the credit is not blocked under Section 17(5), and file your GSTR-3B return while paying the supplier within 180 days.',
+    },
+  ],
+  costplus: [
+    {
+      question: 'What is the difference between Cost Markup and Gross Profit Margin?',
+      answer:
+        'Markup measures profit as a percentage of your landed unit cost, whereas Gross Profit Margin measures profit as a percentage of the final selling price. For example, an item costing ₹1,000 sold at ₹1,500 carries a 50% markup (₹500 ÷ ₹1,000) but a 33.33% gross margin (₹500 ÷ ₹1,500). Always check discounts against Gross Margin, never Markup.',
+    },
+    {
+      question: 'How do I allocate monthly fixed overheads into a single unit cost?',
+      answer:
+        'Add up all indirect monthly fixed costs—workshop rent, electricity, administrative payroll, insurance, and software—and divide that total by your realistic average monthly unit output. Leaving overhead out of unit cost artificially inflates perceived profitability.',
+    },
+    {
+      question: 'How much additional sales volume is required when offering a bulk discount?',
+      answer:
+        'Lowering your selling price cuts directly into unit contribution margin. If your product earns a 33.33% gross margin and you grant a 10% wholesale discount, your margin drops to 25.93%—meaning the buyer must order roughly 29% more units simply for you to break even on total rupee profit.',
+    },
+    {
+      question: 'Should GST be included in Cost-Plus markup calculations?',
+      answer:
+        'For GST-registered businesses eligible for Input Tax Credit, compute Cost-Plus pricing strictly on GST-exclusive input costs and apply the applicable GST rate on top of the resulting selling price. For unregistered or Composition dealers who cannot claim ITC, include paid input GST inside your landed unit cost.',
+    },
+  ],
+  'income-tax': [
+    {
+      question: 'What are the New Tax Regime slabs for FY 2025-26 and FY 2026-27?',
+      answer:
+        'Under the revised Section 115BAC New Tax Regime: ₹0–₹4 Lakh is taxed at 0%; ₹4L–₹8L at 5%; ₹8L–₹12L at 10%; ₹12L–₹16L at 15%; ₹16L–₹20L at 20%; ₹20L–₹24L at 25%; and income above ₹24 Lakh at 30%. Salaried taxpayers receive a ₹75,000 standard deduction, and resident individuals with net taxable income up to ₹12 Lakh receive a full Section 87A tax rebate (making gross salary up to ₹12.75 Lakh tax-free).',
+    },
+    {
+      question: 'When is the Old Tax Regime still better than the New Tax Regime?',
+      answer:
+        'Because the New Tax Regime now provides lower slab rates across ₹4L–₹24L and a ₹12L Section 87A rebate, the Old Tax Regime generally only outperforms when your combined legal deductions (HRA under Section 10(13A), ₹1.5L under 80C, ₹2L Home Loan Interest under 24(b), Section 80D health insurance, and 80CCD(1B)) exceed roughly ₹6.5 Lakh to ₹8 Lakh depending on your income bracket.',
+    },
+    {
+      question: 'How does Marginal Relief work above ₹12 Lakh under the New Tax Regime?',
+      answer:
+        'If your resident net taxable income slightly exceeds ₹12,00,000 (for example ₹12,20,000), Section 87A marginal relief caps your base income tax so it never exceeds the excess income above ₹12,00,000 (₹20,000 before 4% cess), preventing a steep tax cliff.',
+    },
+    {
+      question: 'Which deductions remain allowed inside the New Tax Regime?',
+      answer:
+        'Salaried individuals receive the ₹75,000 Standard Deduction under Section 16(ia), employer contributions to Corporate NPS up to 14% of Basic + DA under Section 80CCD(2), and interest on let-out house property under Section 24(b) (against rental income).',
+    },
+  ],
+  tds: [
+    {
+      question: 'Does TDS apply on the GST component of a vendor invoice?',
+      answer:
+        'No. Under CBDT Circular No. 23/2017, whenever GST on services is indicated separately on the invoice, Tax Deducted at Source (TDS) must be computed strictly on the base taxable value excluding GST. For example, on a ₹1,00,000 base fee plus ₹18,000 GST, 10% Section 194J TDS is ₹10,000—not ₹11,800.',
+    },
+    {
+      question: 'What is the difference between 10% and 2% TDS under Section 194J?',
+      answer:
+        'Section 194J(b) levies 10% TDS on specified professional fees (legal, medical, accountancy, architecture, engineering, interior design, advertising, and director remuneration). Section 194J(a) levies a reduced 2% TDS on Fees for Technical Services (FTS), call center operations, and software/film royalties.',
+    },
+    {
+      question: 'What happens if a freelancer or vendor does not provide a valid PAN?',
+      answer:
+        'Under Section 206AA of the Income Tax Act, failure to furnish a valid Permanent Account Number (PAN) forces the payer to deduct TDS at the higher of the statutory rate or a flat 20% penal rate.',
+    },
+    {
+      question: 'When must deducted TDS be deposited with the government?',
+      answer:
+        'Monthly TDS deductions must be deposited via Challan ITNS 281 by the 7th of the following month (with March deductions permitted up to 30th April), followed by quarterly Form 26Q filings so credits appear cleanly in the vendor’s Form 26AS and AIS.',
+    },
+  ],
+  hra: [
+    {
+      question: 'How is tax-exempt HRA calculated under Section 10(13A) and Rule 2A?',
+      answer:
+        'Under the Old Tax Regime, exempt HRA is the minimum of three amounts: (1) Actual HRA received from your employer, (2) Actual rent paid minus 10% of (Basic Salary + DA), and (3) 50% of (Basic Salary + DA) if residing in Mumbai, Delhi, Kolkata, or Chennai—or 40% for all other Indian cities including Bengaluru, Hyderabad, Pune, and Gurugram.',
+    },
+    {
+      question: 'Can I claim HRA exemption under the New Tax Regime?',
+      answer:
+        'No. House Rent Allowance exemption under Section 10(13A) is available strictly under the Old Tax Regime. If you opt for the default New Tax Regime (Section 115BAC), your entire HRA component is fully taxable.',
+    },
+    {
+      question: 'When is the landlord’s PAN mandatory, and when does TDS on rent apply?',
+      answer:
+        'If total annual rent exceeds ₹1,00,000, you must report your landlord’s PAN in Form 12BB to HR. Additionally, if monthly rent exceeds ₹50,000, salaried tenants must deduct 2% TDS under Section 194-IB and deposit it using Form 26QC.',
+    },
+    {
+      question: 'Is paying rent to parents eligible for HRA exemption?',
+      answer:
+        'Yes, provided your parents legally own the property, you execute a valid rental agreement, transfer rent via banking channels (UPI/NEFT/cheque), and your parents declare the rental income in their own Income Tax Return.',
+    },
+  ],
+  runway: [
+    {
+      question: 'How is Startup Cash Runway calculated?',
+      answer:
+        'Cash Runway (Months) = Unrestricted Cash Balance ÷ Monthly Net Burn Rate, where Monthly Net Burn equals Total Monthly Cash Operating Outflows minus Actual Monthly Cash Collections.',
+    },
+    {
+      question: 'Why should founders track Gross Burn and Net Burn separately?',
+      answer:
+        'Gross Burn measures total monthly cash spending before any revenue offset—showing your downside exposure if a key client churns. Net Burn shows actual monthly cash depletion after collected revenue. Both numbers are closely scrutinized by institutional investors during diligence.',
+    },
+    {
+      question: 'How many months of runway should a startup maintain before fundraising?',
+      answer:
+        'Closing an institutional seed or Series A round typically requires 5 to 7 months from first investor meeting to wire transfer. Maintaining 18 to 24 months of post-round runway—and initiating the next fundraise with at least 9 to 12 months remaining—avoids distressed valuation discounts.',
+    },
+  ],
+  'working-capital': [
+    {
+      question: 'What does the Working Capital Gap tell a business owner?',
+      answer:
+        'Working Capital Gap = (Accounts Receivable + Inventory) − Accounts Payable. It quantifies the exact rupee capital locked up in unsold stock and unpaid customer bills that is not funded by supplier credit and must therefore be financed through owner equity or a bank Cash Credit / Overdraft facility.',
+    },
+    {
+      question: 'How is the Cash Conversion Cycle (CCC) calculated?',
+      answer:
+        'CCC (Days) = Days Inventory Outstanding (DIO) + Days Sales Outstanding (DSO) − Days Payable Outstanding (DPO). Lowering DIO and DSO accelerates cash back into your bank account and cuts bank interest costs.',
+    },
+    {
+      question: 'How does Section 43B(h) affect Days Payable Outstanding (DPO) in India?',
+      answer:
+        'Under Section 43B(h) of the Income Tax Act, amounts owed to Udyam-registered Micro and Small manufacturing or service suppliers must be settled within 15 days (no written agreement) or a maximum of 45 days (with written agreement). Overdue balances remaining unpaid past 31st March are disallowed as expenses in that financial year.',
+    },
+  ],
+  'razorpay-fee': [
+    {
+      question: 'Why is the effective domestic card processing fee 2.36% instead of 2%?',
+      answer:
+        'Under Indian GST regulations, payment gateways must levy 18% GST on their merchant service fee. On a 2.00% base MDR, 18% GST adds 0.36%, creating a 2.36% total settlement deduction (₹236 on a ₹10,000 card transaction).',
+    },
+    {
+      question: 'Can GST-registered businesses recover the 18% GST charged on gateway fees?',
+      answer:
+        'Yes. Ensure your 15-digit GSTIN is configured inside your payment gateway dashboard. Download the monthly consolidated GST tax invoice issued by the processor and claim the 18% GST component as Input Tax Credit (ITC) once it populates in your GSTR-2B.',
+    },
+    {
+      question: 'How does the Reverse Pass-Through formula guarantee an exact net payout?',
+      answer:
+        'Simply adding 2.36% to your target amount leaves a small shortfall because the processor charges its fee on the larger billed amount. The exact gross-up formula is: Billable Invoice = Target Net Payout ÷ [1 − (Base MDR Rate × 1.18)].',
+    },
+  ],
+  'gst-invoice': [
+    {
+      question: 'What fields are legally mandatory on a B2B GST Tax Invoice under Rule 46?',
+      answer:
+        'A compliant B2B GST tax invoice must display the supplier’s name, address, and 15-digit GSTIN; recipient’s name, address, and GSTIN; a unique sequential invoice number (maximum 16 characters); issue date; 4-digit or 6-digit HSN/SAC codes; itemized taxable values; separate CGST/SGST or IGST tax splits; Place of Supply state code; and Reverse Charge indicator.',
+    },
+    {
+      question: 'When is E-Invoicing (IRN + Signed QR Code) mandatory in addition to a PDF invoice?',
+      answer:
+        'If your PAN-based Aggregate Annual Turnover exceeded ₹5 Crore in any financial year since FY 2017-18, generating an Invoice Reference Number (IRN) and Signed QR Code via the Invoice Registration Portal (IRP) is mandatory for all B2B tax invoices, credit/debit notes, and export invoices.',
+    },
+    {
+      question: 'Are my invoice details stored on any server when using this generator?',
+      answer:
+        'No. SimplyTools executes all invoice formatting, GST math, and PDF rendering 100% locally inside your web browser. None of your client names, GSTINs, or line-item figures are transmitted to external servers.',
+    },
+  ],
+};
 
 interface SnoopingSEOProps {
-  type?: 'gst' | 'costplus' | 'income-tax' | 'tds' | 'hra' | 'runway' | 'working-capital' | 'razorpay-fee' | 'gst-invoice';
+  type?: CalculatorType;
 }
 
 export default function SnoopingSEO({ type = 'gst' }: SnoopingSEOProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Auto-reset open FAQ when type changes
   useEffect(() => {
     setOpenFaq(0);
   }, [type]);
 
-  // Map type to FAQ data
-  const getFaqData = (): FaqItem[] => {
-    switch (type) {
-      case 'costplus': return costPlusFaqData;
-      case 'income-tax': return incomeTaxFaqData;
-      case 'tds': return tdsFaqData;
-      case 'hra': return hraFaqData;
-      case 'runway': return runwayFaqData;
-      case 'working-capital': return workingCapitalFaqData;
-      case 'razorpay-fee': return razorpayFaqData;
-      case 'gst-invoice': return gstInvoiceFaqData;
-      default: return gstFaqData;
-    }
-  };
+  const faqData = FAQ_BY_CALCULATOR[type] || FAQ_BY_CALCULATOR.gst;
 
-  const faqData = getFaqData();
+  const renderFaqAccordion = (title: string, accentText: string) => (
+    <div className="border-t border-slate-100 pt-8 mt-8">
+      <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
+        <HelpCircle className={accentText} size={20} />
+        {title}
+      </h3>
+      <div className="space-y-3">
+        {faqData.map((item, index) => {
+          const isOpen = openFaq === index;
+          return (
+            <div
+              key={index}
+              className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/60"
+            >
+              <button
+                type="button"
+                onClick={() => setOpenFaq(isOpen ? null : index)}
+                aria-expanded={isOpen}
+                aria-controls={`faq-answer-${type}-${index}`}
+                className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
+              >
+                <span>{item.question}</span>
+                {isOpen ? <ChevronUp size={16} className="text-slate-500 shrink-0" /> : <ChevronDown size={16} className="text-slate-500 shrink-0" />}
+              </button>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    id={`faq-answer-${type}-${index}`}
+                    initial={{ height: 0 }}
+                    animate={{ height: 'auto' }}
+                    exit={{ height: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
+                      <p>{item.answer}</p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
-  // Rendering Cost-Plus
   if (type === 'costplus') {
     return (
-      <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-        {/* Dynamic SEO Badge */}
+      <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
         <div className="flex items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-indigo-200/50 font-semibold font-display uppercase tracking-wider">
-            <BookOpen size={12} /> Pricing Strategy Hub
+            <BookOpen size={12} /> Pricing Reference Guide
           </span>
-          <span className="text-slate-600 text-xs font-mono font-medium">• 6,200+ Monthly Business Planning Potential</span>
+          <span className="text-slate-500 text-xs font-mono">Unit Economics & Margin Math</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          Comprehensive Cost-Plus Pricing & Profit Margin Calculation Guide
+          Cost-Plus Pricing & Gross Margin Calculation Handbook
         </h2>
         <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-          Establishing a viable pricing strategy is the cornerstone of business longevity. This educational handbook provides small business owners, manufacturers, e-commerce sellers, and freelancers with the formulas and insights needed to project unit costs, apply markups, and calculate accurate profit margins.
+          Accurate unit costing prevents silent margin erosion in manufacturing, wholesale trading, and D2C retail. Use the conversion matrix and step-by-step formulas below to separate cost markup from revenue-based gross profit margin before quoting bulk orders.
         </p>
 
-        {/* Grid with visual sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-          {/* Markup vs Margin Conversion Table */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
             <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
               <Percent size={16} className="text-indigo-600" />
-              Markup vs. Resulting Gross Margin Matrix
+              Markup vs. Gross Profit Margin Matrix
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-sans">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-600 font-semibold">
                     <th className="pb-2">Cost Markup</th>
-                    <th className="pb-2">Gross Profit Margin</th>
-                    <th className="pb-2">Typical Industry Sectors</th>
+                    <th className="pb-2">Gross Margin</th>
+                    <th className="pb-2">Typical Indian Sectors</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700">
                   <tr>
-                    <td className="py-2.5 font-bold text-slate-900 font-mono">15% Markup</td>
-                    <td className="py-2.5 font-semibold text-slate-650 font-mono">13.04% Margin</td>
-                    <td className="py-2.5">Supermarkets, bulk wholesalers, commodity trading</td>
+                    <td className="py-2.5 font-bold text-slate-900 font-mono">15%</td>
+                    <td className="py-2.5 font-semibold font-mono">13.04%</td>
+                    <td className="py-2.5">Grocery, FMCG wholesale, commodity trading</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 font-bold text-indigo-600 font-mono">30% Markup</td>
-                    <td className="py-2.5 font-semibold text-indigo-600 font-mono">23.08% Margin</td>
-                    <td className="py-2.5">Electronics, hardware distribution, consumer appliances</td>
+                    <td className="py-2.5 font-bold text-indigo-600 font-mono">30%</td>
+                    <td className="py-2.5 font-semibold text-indigo-600 font-mono">23.08%</td>
+                    <td className="py-2.5">Hardware distribution, electronics, appliances</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 font-bold text-indigo-600 font-mono">50% Markup</td>
-                    <td className="py-2.5 font-semibold text-indigo-600 font-mono">33.33% Margin</td>
-                    <td className="py-2.5">Standard retail, custom fabrications, restaurants</td>
+                    <td className="py-2.5 font-bold text-indigo-600 font-mono">50%</td>
+                    <td className="py-2.5 font-semibold text-indigo-600 font-mono">33.33%</td>
+                    <td className="py-2.5">Standard retail, custom manufacturing, F&B</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 font-bold text-rose-600 font-mono">100% (Keystone)</td>
-                    <td className="py-2.5 font-semibold text-rose-650 font-mono">50.00% Margin</td>
-                    <td className="py-2.5">Apparel, jewelry, high-end furniture, software/SaaS</td>
+                    <td className="py-2.5 font-bold text-rose-600 font-mono">100%</td>
+                    <td className="py-2.5 font-semibold text-rose-600 font-mono">50.00%</td>
+                    <td className="py-2.5">Branded apparel, home decor, jewelry, SaaS</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <div className="bg-white p-3 rounded-lg border border-slate-200/60 mt-4 text-[11px] text-slate-500 leading-relaxed">
-              <strong>Key Principle:</strong> Never confuse markup with margin! If you add a 30% markup to your cost, your final profit margin is actually only 23.08% of the final selling price.
+            <div className="bg-white p-3 rounded-lg border border-slate-200/60 mt-4 text-xs text-slate-600 leading-relaxed">
+              <strong>Key Rule:</strong> A 30% markup yields only a 23.08% gross margin. Offering a 25% discount on that item puts you below cost.
             </div>
           </div>
 
-          {/* Mathematical Formulas */}
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
             <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
               <FileSpreadsheet size={16} className="text-indigo-600" />
-              Standard Cost-Plus Pricing Formulas
+              Core Cost-Plus Equations
             </h3>
             <div className="space-y-4">
-              <div className="bg-white p-3 rounded-lg border border-slate-200/50">
+              <div className="bg-white p-3.5 rounded-lg border border-slate-200/50">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-600 block mb-1">
-                  Step 1: Determine Total Unit Cost
+                  Step 1: Landed Unit Cost
                 </span>
                 <p className="text-xs text-slate-600 leading-relaxed mb-2">
-                  Combine direct materials, direct labor, and proportional overhead allocated per single unit:
+                  Sum direct materials, direct labor, and allocated fixed overhead per produced unit:
                 </p>
-                <code className="block bg-slate-900 text-indigo-400 font-mono text-xs p-2 rounded text-center">
-                  Unit Cost = Material Cost + Labor + Overhead
+                <code className="block bg-slate-900 text-indigo-300 font-mono text-xs p-2.5 rounded text-center">
+                  Unit Cost = Materials + Labor + Allocated Overhead
                 </code>
               </div>
-
-              <div className="bg-white p-3 rounded-lg border border-slate-200/50">
+              <div className="bg-white p-3.5 rounded-lg border border-slate-200/50">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-600 block mb-1">
-                  Step 2: Calculate Selling Price with Markup
+                  Step 2: Target Selling Price & Margin
                 </span>
                 <p className="text-xs text-slate-600 leading-relaxed mb-2">
-                  Apply your target markup rate percentage to the total accumulated unit cost:
+                  Apply your markup rate to unit cost, then verify the realized gross profit margin:
                 </p>
-                <code className="block bg-slate-900 text-emerald-400 font-mono text-xs p-2 rounded text-center">
-                  Price = Unit Cost × [1 + (Markup Rate ÷ 100)]
+                <code className="block bg-slate-900 text-emerald-300 font-mono text-xs p-2.5 rounded text-center">
+                  Selling Price = Unit Cost × [1 + (Markup ÷ 100)]
                 </code>
               </div>
             </div>
           </div>
         </div>
 
-        {/* The Markup vs Margin Paradox explanation box */}
-        <div className="bg-indigo-950 text-slate-200 rounded-xl p-5 my-8 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
-          <h3 className="font-display font-bold text-white text-base mb-2 flex items-center gap-2">
-            The Markup vs. Gross Profit Margin Paradox
-          </h3>
-          <p className="text-xs text-indigo-200 max-w-2xl leading-relaxed mb-4">
-            Unsure why your business margins are consistently lower than your markup rate? Let's clarify the mathematics of unit economics once and for all:
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-              <span className="bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-indigo-500/20 mb-1 inline-block">
-                Cost Markup (Add-On)
-              </span>
-              <h4 className="text-white text-xs font-semibold mb-1">Based on Cost Price</h4>
-              <p className="text-[11px] text-slate-200 leading-relaxed">
-                If your base unit cost is <strong>₹100</strong> and you want a <strong>50% Markup</strong>, you add ₹50. The customer pays <strong>₹150</strong>. The calculation is relative to what the item cost you to produce.
-              </p>
-            </div>
-
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-              <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-emerald-500/20 mb-1 inline-block">
-                Gross Profit Margin (Revenue Take)
-              </span>
-              <h4 className="text-white text-xs font-semibold mb-1">Based on Selling Price</h4>
-              <p className="text-[11px] text-slate-200 leading-relaxed">
-                Using that same selling price of <strong>₹150</strong>, your ₹50 profit constitutes exactly <strong>33.33%</strong> of the total revenue. Margin is relative to the transaction price paid by the customer.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* FAQ Accordion Section */}
-        <div className="border-t border-slate-100 pt-8 mt-8">
-          <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-            <HelpCircle className="text-indigo-600" size={20} />
-            Frequently Asked Questions — Cost-Plus Unit Pricing Strategy
-          </h3>
-
-          <div className="space-y-3">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div 
-                  key={index}
-                  className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                  >
-                    <span>{item.question}</span>
-                    {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                  </button>
-                  
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        initial={{ height: 0 }}
-                        animate={{ height: "auto" }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                          <p>{item.answer}</p>
-                          {/* SEO tag hints */}
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {item.keywords.map((kw, i) => (
-                              <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {renderFaqAccordion('Frequently Asked Questions — Cost-Plus Pricing & Margins', 'text-indigo-600')}
       </article>
     );
   }
 
-  // Rendering TDS (Tax Deducted at Source)
   if (type === 'tds') {
     return (
-      <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-        {/* Dynamic SEO Badge */}
+      <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
         <div className="flex items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-amber-200/50 font-semibold font-display uppercase tracking-wider">
-            <BookOpen size={12} /> Compliance & Tax Handbook
+            <BookOpen size={12} /> CBDT Compliance Reference
           </span>
-          <span className="text-slate-600 text-xs font-mono font-medium">• CBDT Compliant TDS Calculator</span>
+          <span className="text-slate-500 text-xs font-mono">Section 194J & Circular 23/2017</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          Comprehensive Guide to TDS on Professional & Technical Services
+          Section 194J TDS Reference: Professional Fees, Technical Services & GST Exclusion
         </h2>
         <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-          Tax Deducted at Source (TDS) under Section 194J is a major operational compliance for Indian businesses, SMEs, and startups. This ultimate guide explains the mathematical splits, threshold rules, and clarifies the relationship between GST invoices and TDS.
+          Businesses paying consultants, software agencies, CAs, lawyers, or independent directors must deduct Tax Deducted at Source (TDS) on the base taxable invoice value—never on the GST component—to stay compliant with Income Tax Act rules.
         </p>
 
-        {/* Grid with visual sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-          {/* TDS Rate Matrix */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
             <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
               <Percent size={16} className="text-amber-600" />
-              Section 194J TDS Slab Rates & Thresholds
+              Section 194J Rate & Threshold Summary
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-sans">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-600 font-semibold">
-                    <th className="pb-2">Service Type</th>
-                    <th className="pb-2">TDS Rate</th>
-                    <th className="pb-2">PAN Absent</th>
-                    <th className="pb-2">Threshold Limit</th>
+                    <th className="pb-2">Service Category</th>
+                    <th className="pb-2">With PAN</th>
+                    <th className="pb-2">No PAN</th>
+                    <th className="pb-2">Annual Limit</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700">
                   <tr>
-                    <td className="py-2.5 font-bold text-slate-900">Professional Fees</td>
-                    <td className="py-2.5 font-bold text-emerald-600 font-mono">10%</td>
+                    <td className="py-2.5 font-bold text-slate-900">Professional Fees (194J(b))</td>
+                    <td className="py-2.5 font-bold text-emerald-700 font-mono">10%</td>
                     <td className="py-2.5 font-mono">20%</td>
-                    <td className="py-2.5">₹30,000 / year</td>
+                    <td className="py-2.5">₹30,000 / ₹50,000*</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 font-bold text-slate-900">Technical / FTS</td>
-                    <td className="py-2.5 font-bold text-indigo-600 font-mono">2%</td>
+                    <td className="py-2.5 font-bold text-slate-900">Technical Services (194J(a))</td>
+                    <td className="py-2.5 font-bold text-indigo-700 font-mono">2%</td>
                     <td className="py-2.5 font-mono">20%</td>
-                    <td className="py-2.5">₹30,000 / year</td>
+                    <td className="py-2.5">₹30,000 / ₹50,000*</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 font-bold text-slate-900">Call Center Ops</td>
-                    <td className="py-2.5 font-bold text-indigo-600 font-mono">2%</td>
+                    <td className="py-2.5 font-bold text-slate-900">Call Center Operations</td>
+                    <td className="py-2.5 font-bold text-indigo-700 font-mono">2%</td>
                     <td className="py-2.5 font-mono">20%</td>
-                    <td className="py-2.5">₹30,000 / year</td>
+                    <td className="py-2.5">₹30,000 / ₹50,000*</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 font-bold text-slate-900">Director's Fees</td>
-                    <td className="py-2.5 font-bold text-rose-600 font-mono">10%</td>
+                    <td className="py-2.5 font-bold text-slate-900">Director Sitting Fees</td>
+                    <td className="py-2.5 font-bold text-rose-700 font-mono">10%</td>
                     <td className="py-2.5 font-mono">20%</td>
                     <td className="py-2.5 font-semibold">No Threshold</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <div className="bg-white p-3 rounded-lg border border-slate-200/60 mt-4 text-[11px] text-slate-500 leading-relaxed">
-              <strong>Important Rule:</strong> TDS is strictly computed on the <strong>base amount</strong> excluding the GST component. If GST is indicated separately, do not apply TDS on the GST tax component!
-            </div>
+            <p className="text-[11px] text-slate-500 mt-3">
+              *Threshold enhanced from ₹30,000 to ₹50,000 effective FY 2025-26 under Union Budget rationalization.
+            </p>
           </div>
 
-          {/* Mathematical Formulas */}
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
             <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
               <FileSpreadsheet size={16} className="text-amber-600" />
-              The GST on TDS CBDT Rule
+              CBDT Circular No. 23/2017 Worked Example
             </h3>
-            <div className="space-y-4">
-              <div className="bg-white p-3 rounded-lg border border-slate-200/50">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 block mb-1">
-                  CBDT Circular No. 23/2017 Guidance
-                </span>
-                <p className="text-xs text-slate-600 leading-relaxed mb-2">
-                  To prevent circular taxation, the Central Board of Direct Taxes issued a definitive mandate:
-                </p>
-                <div className="bg-slate-900 text-slate-200 font-mono text-[11px] p-3 rounded leading-normal">
-                  <div className="text-amber-400 font-bold mb-1">// Base calculation rules:</div>
-                  TDS Amount = Base Amount × (TDS Rate ÷ 100)<br />
-                  Gross Invoice = Base Amount + GST Amount<br />
-                  Final Net Payable = Gross Invoice - TDS Amount
-                </div>
+            <div className="bg-white p-4 rounded-lg border border-slate-200/60 space-y-2.5 text-xs text-slate-600">
+              <p>
+                Suppose a consulting invoice bills <strong>₹50,000</strong> base fee plus <strong>18% GST (₹9,000)</strong> for a gross total of <strong>₹59,000</strong>:
+              </p>
+              <div className="bg-slate-900 text-slate-200 font-mono text-[11px] p-3 rounded leading-relaxed">
+                TDS (10% on Base Only) = ₹50,000 × 10% = ₹5,000<br />
+                Gross Invoice Total = ₹50,000 + ₹9,000 = ₹59,000<br />
+                Net Payable to Vendor = ₹59,000 − ₹5,000 = ₹54,000
               </div>
+              <p className="text-[11px] text-slate-500">
+                Always verify GST is listed as a separate line item so TDS is never levied on tax.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* The GST on TDS rule banner */}
-        <div className="bg-amber-950 text-slate-200 rounded-xl p-5 my-8 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-          <h3 className="font-display font-bold text-white text-base mb-2 flex items-center gap-2">
-            Do we calculate TDS on the GST component?
-          </h3>
-          <p className="text-xs text-amber-200 leading-relaxed">
-            <strong>No!</strong> Tax Deducted at Source must be computed solely on the base service cost. If an invoice lists a ₹50,000 base fee and 18% GST (₹9,000), your professional TDS (10%) is calculated strictly on <strong>₹50,000</strong> (which equals ₹5,000), NOT on the gross ₹59,000.
-          </p>
-        </div>
-
-        {/* FAQ Accordion Section */}
-        <div className="border-t border-slate-100 pt-8 mt-8">
-          <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-            <HelpCircle className="text-amber-600" size={20} />
-            Frequently Asked Questions — TDS on GST & Professional Fees
-          </h3>
-
-          <div className="space-y-3">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div 
-                  key={index}
-                  className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                  >
-                    <span>{item.question}</span>
-                    {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                  </button>
-                  
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        initial={{ height: 0 }}
-                        animate={{ height: "auto" }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                          <p>{item.answer}</p>
-                          {/* SEO tag hints */}
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {item.keywords.map((kw, i) => (
-                              <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {renderFaqAccordion('Frequently Asked Questions — TDS & GST Compliance', 'text-amber-600')}
       </article>
     );
   }
 
-  // Rendering Income Tax
   if (type === 'income-tax') {
     return (
-      <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-        {/* Dynamic SEO Badge */}
+      <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
         <div className="flex items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-emerald-200/50 font-semibold font-display uppercase tracking-wider">
-            <BookOpen size={12} /> Tax Slabs Guide
+            <BookOpen size={12} /> Income Tax Reference
           </span>
-          <span className="text-slate-600 text-xs font-mono font-medium">• Budget FY 2024-25 / FY 2025-26</span>
+          <span className="text-slate-500 text-xs font-mono">FY 2025-26 & FY 2026-27 (Section 115BAC)</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          Indian Income Tax Slabs: Old vs. New Tax Regime Comparison
+          Indian Income Tax Slabs: New Tax Regime vs. Old Tax Regime
         </h2>
         <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-          Choosing between the Old and New Tax Regimes requires a detailed calculation of deductions vs. tax slab differentials. This guide breaks down the standard deduction enhancements and tax rates under Section 115BAC.
+          Compare official slab rates under Section 115BAC (New Regime—default) against the Old Regime. Under the updated New Regime slabs, salaried individuals with gross income up to ₹12,75,000 pay zero income tax after the ₹75,000 standard deduction and Section 87A rebate.
         </p>
 
-        {/* Slabs Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-          {/* New Regime Slabs */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
             <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
               <Percent size={16} className="text-emerald-600" />
-              New Tax Regime Slabs (FY 2024-25 / 2025-26)
+              New Tax Regime Slabs (FY 2025-26 & FY 2026-27)
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-sans">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-600 font-semibold">
-                    <th className="pb-2">Income Slab</th>
+                    <th className="pb-2">Net Taxable Income Slab</th>
                     <th className="pb-2">Tax Rate</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700 font-mono">
                   <tr>
-                    <td className="py-2">Up to ₹3,000,000</td>
+                    <td className="py-2">Up to ₹4,00,000</td>
                     <td className="py-2 text-emerald-600 font-bold">0%</td>
                   </tr>
                   <tr>
-                    <td className="py-2">₹300,001 to ₹700,000</td>
+                    <td className="py-2">₹4,00,001 to ₹8,00,000</td>
                     <td className="py-2 font-bold text-slate-800">5%</td>
                   </tr>
                   <tr>
-                    <td className="py-2">₹700,001 to ₹1,000,000</td>
+                    <td className="py-2">₹8,00,001 to ₹12,00,000</td>
                     <td className="py-2 font-bold text-slate-800">10%</td>
                   </tr>
                   <tr>
-                    <td className="py-2">₹1,000,001 to ₹1,200,000</td>
+                    <td className="py-2">₹12,00,001 to ₹16,00,000</td>
                     <td className="py-2 font-bold text-slate-800">15%</td>
                   </tr>
                   <tr>
-                    <td className="py-2">₹1,200,001 to ₹1,500,000</td>
+                    <td className="py-2">₹16,00,001 to ₹20,00,000</td>
                     <td className="py-2 font-bold text-slate-800">20%</td>
                   </tr>
                   <tr>
-                    <td className="py-2">Above ₹1,500,000</td>
+                    <td className="py-2">₹20,00,001 to ₹24,00,000</td>
+                    <td className="py-2 font-bold text-slate-800">25%</td>
+                  </tr>
+                  <tr>
+                    <td className="py-2">Above ₹24,00,000</td>
                     <td className="py-2 font-bold text-rose-600">30%</td>
                   </tr>
                 </tbody>
               </table>
             </div>
+            <p className="text-[11px] text-slate-500 mt-3">
+              Standard Deduction: ₹75,000 (salaried). Section 87A Rebate: 100% tax rebate up to ₹12,00,000 taxable income (plus marginal relief). 4% Health & Education Cess applies on net tax.
+            </p>
           </div>
 
-          {/* Old Regime Slabs */}
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
             <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
               <Percent size={16} className="text-indigo-600" />
-              Old Tax Regime Slabs (With Deductions)
+              Old Tax Regime Slabs (With Chapter VI-A Deductions)
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-sans">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-600 font-semibold">
-                    <th className="pb-2">Income Slab</th>
+                    <th className="pb-2">Net Taxable Income Slab (Age &lt; 60)</th>
                     <th className="pb-2">Tax Rate</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700 font-mono">
                   <tr>
-                    <td className="py-2">Up to ₹250,000</td>
+                    <td className="py-2">Up to ₹2,50,000</td>
                     <td className="py-2 text-indigo-600 font-bold">0%</td>
                   </tr>
                   <tr>
-                    <td className="py-2">₹250,001 to ₹500,000</td>
+                    <td className="py-2">₹2,50,001 to ₹5,00,000</td>
                     <td className="py-2 font-bold text-slate-800">5%</td>
                   </tr>
                   <tr>
-                    <td className="py-2">₹500,001 to ₹1,000,000</td>
+                    <td className="py-2">₹5,00,001 to ₹10,00,000</td>
                     <td className="py-2 font-bold text-slate-800">20%</td>
                   </tr>
                   <tr>
-                    <td className="py-2">Above ₹1,000,000</td>
+                    <td className="py-2">Above ₹10,00,000</td>
                     <td className="py-2 font-bold text-rose-600">30%</td>
                   </tr>
                 </tbody>
               </table>
             </div>
+            <p className="text-[11px] text-slate-500 mt-3">
+              Standard Deduction: ₹50,000 (salaried). Allows HRA (Sec 10(13A)), 80C (₹1.5L), 80D health insurance, and Sec 24(b) home loan interest (₹2L). Section 87A Rebate applies up to ₹5,00,000 taxable income.
+            </p>
           </div>
         </div>
 
-        {/* FAQ Accordion Section */}
-        <div className="border-t border-slate-100 pt-8 mt-8">
-          <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-            <HelpCircle className="text-emerald-600" size={20} />
-            Frequently Asked Questions — Old vs New Tax Regime Slabs
-          </h3>
-
-          <div className="space-y-3">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div 
-                  key={index}
-                  className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                  >
-                    <span>{item.question}</span>
-                    {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                  </button>
-                  
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        initial={{ height: 0 }}
-                        animate={{ height: "auto" }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                          <p>{item.answer}</p>
-                          {/* SEO tag hints */}
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {item.keywords.map((kw, i) => (
-                              <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {renderFaqAccordion('Frequently Asked Questions — Old vs. New Tax Regime', 'text-emerald-600')}
       </article>
     );
   }
 
-  // Rendering HRA (House Rent Allowance)
   if (type === 'hra') {
     return (
-      <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-        {/* Dynamic SEO Badge */}
+      <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
         <div className="flex items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-blue-200/50 font-semibold font-display uppercase tracking-wider">
-            <BookOpen size={12} /> Exemption Calculator
+            <BookOpen size={12} /> Section 10(13A) Reference
           </span>
-          <span className="text-slate-600 text-xs font-mono font-medium">• Section 10(13A) Compliance</span>
+          <span className="text-slate-500 text-xs font-mono">Rule 2A Income Tax Rules</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          How to Calculate HRA Tax Exemption & Rent Allowances
+          How HRA Tax Exemption Is Calculated Under Section 10(13A)
         </h2>
         <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-          For salaried employees in India, House Rent Allowance (HRA) is one of the most effective tax exemptions. Understand the 3-step mathematical minimum logic and metro city classification requirements.
+          Under the Old Tax Regime, salaried employees paying residential rent can exempt a portion of House Rent Allowance equal to the lowest of three statutory limits specified in Rule 2A.
         </p>
 
-        {/* HRA 3 Rules Grid */}
         <div className="bg-slate-50 border border-slate-100 rounded-xl p-6 mt-8">
           <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
             <FileSpreadsheet size={16} className="text-blue-600" />
-            The Three-Step HRA Exemption Formula (Section 10(13A))
+            The Three Statutory Caps (Lowest Value Wins)
           </h3>
-          <p className="text-xs text-slate-600 mb-4 leading-relaxed">
-            Your final tax exempt HRA is strictly the **minimum (lowest)** of the following three calculated components:
-          </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div className="bg-white p-4 rounded-lg border border-slate-200/60">
-              <span className="block font-bold text-blue-600 uppercase text-[10px] tracking-wider mb-1">Condition 1</span>
+              <span className="block font-bold text-blue-600 uppercase text-[10px] tracking-wider mb-1">Limit 1</span>
               <p className="text-slate-800 font-semibold mb-1">Actual HRA Received</p>
-              <p className="text-slate-500 text-[11px]">The total House Rent Allowance component provided in your monthly salary package.</p>
+              <p className="text-slate-600 text-[11px] leading-relaxed">Total HRA paid by your employer as shown on your monthly salary slip.</p>
             </div>
             <div className="bg-white p-4 rounded-lg border border-slate-200/60">
-              <span className="block font-bold text-emerald-600 uppercase text-[10px] tracking-wider mb-1">Condition 2</span>
-              <p className="text-slate-800 font-semibold mb-1">Rent Paid minus 10% of Basic</p>
-              <p className="text-slate-500 text-[11px]">Actual annual rent paid to landlord minus 10% of your (Basic Salary + Dearness Allowance).</p>
+              <span className="block font-bold text-emerald-600 uppercase text-[10px] tracking-wider mb-1">Limit 2</span>
+              <p className="text-slate-800 font-semibold mb-1">Rent Paid Minus 10% of Salary</p>
+              <p className="text-slate-600 text-[11px] leading-relaxed">Actual rent paid to the landlord minus 10% of Basic Salary + Dearness Allowance.</p>
             </div>
             <div className="bg-white p-4 rounded-lg border border-slate-200/60">
-              <span className="block font-bold text-indigo-600 uppercase text-[10px] tracking-wider mb-1">Condition 3</span>
-              <p className="text-slate-800 font-semibold mb-1">40% or 50% of Basic</p>
-              <p className="text-slate-500 text-[11px]">50% of basic salary if residing in Metro cities (Mumbai, Delhi, Kolkata, Chennai), 40% elsewhere.</p>
+              <span className="block font-bold text-indigo-600 uppercase text-[10px] tracking-wider mb-1">Limit 3</span>
+              <p className="text-slate-800 font-semibold mb-1">50% Metro / 40% Non-Metro</p>
+              <p className="text-slate-600 text-[11px] leading-relaxed">50% of Basic + DA in Mumbai, Delhi, Kolkata, or Chennai; 40% in all other cities.</p>
             </div>
           </div>
         </div>
 
-        {/* FAQ Accordion Section */}
-        <div className="border-t border-slate-100 pt-8 mt-8">
-          <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-            <HelpCircle className="text-blue-600" size={20} />
-            Frequently Asked Questions — Claiming HRA Exemption legally
-          </h3>
-
-          <div className="space-y-3">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div 
-                  key={index}
-                  className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                  >
-                    <span>{item.question}</span>
-                    {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                  </button>
-                  
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        initial={{ height: 0 }}
-                        animate={{ height: "auto" }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                          <p>{item.answer}</p>
-                          {/* SEO tag hints */}
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {item.keywords.map((kw, i) => (
-                              <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {renderFaqAccordion('Frequently Asked Questions — HRA Exemption Rules', 'text-blue-600')}
       </article>
     );
   }
 
-  // Rendering Startup Cash Runway
   if (type === 'runway') {
     return (
-      <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-        {/* Dynamic SEO Badge */}
+      <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
         <div className="flex items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-violet-50 text-violet-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-violet-200/50 font-semibold font-display uppercase tracking-wider">
-            <BookOpen size={12} /> Startup Operations
+            <BookOpen size={12} /> Startup Finance Guide
           </span>
-          <span className="text-slate-600 text-xs font-mono font-medium">• Multi-Currency Cash runway</span>
+          <span className="text-slate-500 text-xs font-mono">Burn Rate & Zero-Cash Planning</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          Startup Cash Runway & Monthly Burn Rate Projection Guide
+          Startup Cash Runway & Net Burn Rate Reference
         </h2>
         <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-          For tech startups, MSMEs, and early-stage companies, cash runway is the ultimate metric of survival. This educational reference explains how to accurately define net burn rate, forecast growth impacts, and extend operational lifespans.
+          Cash runway measures how many months your unrestricted cash reserves can sustain operations before hitting zero. Always model runway on actual collected cash receipts rather than booked accrual revenue.
         </p>
 
-        {/* Formulas Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
-            <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5 space-y-4">
+            <h3 className="font-display font-bold text-slate-800 text-base flex items-center gap-2">
               <Percent size={16} className="text-violet-600" />
-              Startup Runway Key Formulas
+              Core Runway Equations
             </h3>
-            <div className="space-y-4">
-              <div className="bg-white p-3 rounded-lg border border-slate-200/50">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-violet-600 block mb-1">
-                  1. Monthly Net Burn Rate
-                </span>
-                <code className="block bg-slate-900 text-violet-400 font-mono text-xs p-2 rounded text-center">
-                  Net Burn = Monthly Expenses - Monthly Revenue
-                </code>
-              </div>
-              <div className="bg-white p-3 rounded-lg border border-slate-200/50">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-600 block mb-1">
-                  2. Cash Runway (Months)
-                </span>
-                <code className="block bg-slate-900 text-emerald-400 font-mono text-xs p-2 rounded text-center">
-                  Runway = Cash Balance ÷ Monthly Net Burn
-                </code>
-              </div>
+            <div className="bg-white p-3.5 rounded-lg border border-slate-200/50">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-violet-600 block mb-1">1. Monthly Net Burn</span>
+              <code className="block bg-slate-900 text-violet-300 font-mono text-xs p-2.5 rounded text-center">
+                Net Burn = Monthly Cash Expenses − Monthly Cash Revenue
+              </code>
+            </div>
+            <div className="bg-white p-3.5 rounded-lg border border-slate-200/50">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-600 block mb-1">2. Cash Runway (Months)</span>
+              <code className="block bg-slate-900 text-emerald-300 font-mono text-xs p-2.5 rounded text-center">
+                Runway = Unrestricted Cash Balance ÷ Monthly Net Burn
+              </code>
             </div>
           </div>
 
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
             <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
               <FileSpreadsheet size={16} className="text-violet-600" />
-              Strategic Runway Extension Methods
+              Practical Levers to Extend Runway
             </h3>
-            <ul className="list-disc pl-5 text-xs text-slate-600 space-y-2">
-              <li><strong>Expense Cut Strategy:</strong> Reducing discretionary marketing budgets and slowing administrative hires immediately reduces gross burn rate.</li>
-              <li><strong>Revenue Expansion:</strong> Driving growth in recurring contracts (MRR) offsets operational costs directly, leading to a much lower net burn.</li>
-              <li><strong>Funding / Capital Infusion:</strong> Securing venture capital or founder debt extends cash balance reserves.</li>
+            <ul className="list-disc pl-5 text-xs text-slate-600 space-y-2.5 leading-relaxed">
+              <li><strong>Annual Upfront Plans:</strong> Offer a 15% discount on annual subscriptions to pull non-dilutive working capital forward immediately.</li>
+              <li><strong>Separate Statutory Tax Cash:</strong> Hold collected GST and deducted TDS in a separate sub-account so government dues never inflate perceived cash reserves.</li>
+              <li><strong>Fundraise Early:</strong> Start investor outreach with at least 9–12 months of remaining runway to retain negotiating leverage.</li>
             </ul>
           </div>
         </div>
 
-        {/* FAQ Accordion Section */}
-        <div className="border-t border-slate-100 pt-8 mt-8">
-          <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-            <HelpCircle className="text-violet-600" size={20} />
-            Frequently Asked Questions — Cash Runway & Startup Survival
-          </h3>
-
-          <div className="space-y-3">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div 
-                  key={index}
-                  className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                  >
-                    <span>{item.question}</span>
-                    {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                  </button>
-                  
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        initial={{ height: 0 }}
-                        animate={{ height: "auto" }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                          <p>{item.answer}</p>
-                          {/* SEO tag hints */}
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {item.keywords.map((kw, i) => (
-                              <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {renderFaqAccordion('Frequently Asked Questions — Startup Runway & Burn Rate', 'text-violet-600')}
       </article>
     );
   }
 
-  // Rendering Working Capital
   if (type === 'working-capital') {
     return (
-      <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-        {/* Dynamic SEO Badge */}
+      <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
         <div className="flex items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-rose-200/50 font-semibold font-display uppercase tracking-wider">
-            <BookOpen size={12} /> Cash flow planning
+            <BookOpen size={12} /> Liquidity Planning
           </span>
-          <span className="text-slate-600 text-xs font-mono font-medium">• Working Capital cycle analysis</span>
+          <span className="text-slate-500 text-xs font-mono">Working Capital & Cash Conversion Cycle</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          Guide to Working Capital Gap, DIO, DSO, & Cash conversion cycles
+          Working Capital Gap, DIO, DSO, DPO & Cash Conversion Cycle Guide
         </h2>
         <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-          Understanding the operating cash cycle is vital for manufacturers and retailers. This guide clarifies how Days Inventory Outstanding (DIO), Days Sales Outstanding (DSO), and Days Payable Outstanding (DPO) shape your business working capital gap.
+          Profitable trading and manufacturing businesses frequently face cash crunches when stock turnover slows down or customer collections slip past 60 days. Track both your rupee Working Capital Gap and operating cycle days monthly.
         </p>
 
-        {/* Formulas Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
-            <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5 space-y-3 text-xs text-slate-600">
+            <h3 className="font-display font-bold text-slate-800 text-base flex items-center gap-2">
               <Percent size={16} className="text-rose-600" />
-              Cash Conversion Cycle (CCC) Structure
+              Cash Conversion Cycle (CCC) Formula
             </h3>
-            <div className="space-y-3 font-sans text-xs text-slate-600">
-              <p>
-                The <strong>Cash Conversion Cycle</strong> measures the net time (in days) your money is locked up in raw materials and inventory before turning back into cash from sales receipts:
-              </p>
-              <code className="block bg-slate-900 text-rose-400 font-mono text-xs p-2.5 rounded text-center">
-                CCC = Inventory Days + Receivable Days - Payable Days
-              </code>
-              <p className="text-[11px] bg-white p-2 rounded border border-slate-200/60 leading-relaxed">
-                A lower or negative CCC is highly favorable because it indicates the business is funded organically by supplier credit instead of expensive operational loans.
-              </p>
-            </div>
+            <p className="leading-relaxed">
+              The <strong>Cash Conversion Cycle</strong> measures the net number of days cash remains tied up between paying vendors and collecting customer receipts:
+            </p>
+            <code className="block bg-slate-900 text-rose-300 font-mono text-xs p-2.5 rounded text-center">
+              CCC = DIO (Inventory) + DSO (Receivables) − DPO (Payables)
+            </code>
+            <p className="text-[11px] bg-white p-3 rounded border border-slate-200/60 leading-relaxed">
+              A lower or negative CCC indicates suppliers finance part of your operations organically, minimizing expensive bank CC/OD interest.
+            </p>
           </div>
 
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
             <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
               <FileSpreadsheet size={16} className="text-rose-600" />
-              Slab Definitions & Industry Benchmarks
+              Operational Benchmarks & Section 43B(h) Note
             </h3>
-            <ul className="list-disc pl-5 text-xs text-slate-600 space-y-2">
-              <li><strong>Debtor Days (DSO):</strong> Target below 30 to 45 days. High debtor days show clients are slow to pay bills.</li>
-              <li><strong>Inventory Days (DIO):</strong> Varies widely. Tech products target below 15 days; luxury or heavy machinery can exceed 90 days.</li>
-              <li><strong>Creditor Days (DPO):</strong> Target 45 to 60 days. Safely extending payables with suppliers preserves valuable operating liquidity.</li>
+            <ul className="list-disc pl-5 text-xs text-slate-600 space-y-2.5 leading-relaxed">
+              <li><strong>Debtor Days (DSO):</strong> Target 30–45 days; add instant UPI/NEFT payment links and milestone advances on large B2B orders.</li>
+              <li><strong>Inventory Days (DIO):</strong> Use ABC classification to keep fast-moving SKUs stocked while clearing 120+ day slow stock.</li>
+              <li><strong>Creditor Days (DPO):</strong> Remember Section 43B(h)—Micro and Small Udyam vendors must be paid within 15 days (no written terms) or 45 days maximum (written terms).</li>
             </ul>
           </div>
         </div>
 
-        {/* FAQ Accordion Section */}
-        <div className="border-t border-slate-100 pt-8 mt-8">
-          <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-            <HelpCircle className="text-rose-600" size={20} />
-            Frequently Asked Questions — Working Capital Gap & Liquidity
-          </h3>
-
-          <div className="space-y-3">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div 
-                  key={index}
-                  className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                  >
-                    <span>{item.question}</span>
-                    {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                  </button>
-                  
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        initial={{ height: 0 }}
-                        animate={{ height: "auto" }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                          <p>{item.answer}</p>
-                          {/* SEO tag hints */}
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {item.keywords.map((kw, i) => (
-                              <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {renderFaqAccordion('Frequently Asked Questions — Working Capital & Liquidity', 'text-rose-600')}
       </article>
     );
   }
 
-  // Rendering Razorpay Payouts
   if (type === 'razorpay-fee') {
     return (
-      <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-        {/* Dynamic SEO Badge */}
+      <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
         <div className="flex items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-indigo-200/50 font-semibold font-display uppercase tracking-wider">
-            <BookOpen size={12} /> Merchant settlements
+            <BookOpen size={12} /> Merchant Settlement Reference
           </span>
-          <span className="text-slate-600 text-xs font-mono font-medium">• Payment Gateway fee mechanics</span>
+          <span className="text-slate-500 text-xs font-mono">MDR & 18% GST Calculations</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          Guide to Payment Gateway Rates, GST, & Net Settlement Calculations
+          Payment Gateway Fees, 18% GST & Net Bank Payout Math
         </h2>
         <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-          For freelancers, independent creators, agency owners, and MSMEs in India, understanding merchant fee structures is critical to protecting margins. This reference guide explains how payment processor commissions and GST shape your actual cash payouts.
+          Online payments in India deduct both the payment processor&apos;s Merchant Discount Rate (MDR) and 18% Goods and Services Tax on that fee before settling funds to your bank account.
         </p>
 
-        {/* Formulas Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
-            <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5 text-xs text-slate-600 space-y-2.5">
+            <h3 className="font-display font-bold text-slate-800 text-base flex items-center gap-2">
               <Percent size={16} className="text-indigo-600" />
-              Standard Razorpay Fee Structure
+              Typical Indian Processor Slabs
             </h3>
-            <div className="space-y-3 font-sans text-xs text-slate-600">
-              <p>
-                Under standard Indian merchant guidelines, processing fees are applied differently based on the client's funding method:
-              </p>
-              <ul className="list-disc pl-5 space-y-1">
-                <li><strong>UPI:</strong> Usually 0.0% fee on standard transactions.</li>
-                <li><strong>RuPay Debit Cards:</strong> Zero MDR mandated by Govt guidelines.</li>
-                <li><strong>Credit Cards / Netbanking:</strong> Flat 2.0% processing fee.</li>
-                <li><strong>International Credit Cards:</strong> Flat 3.0% processing commission.</li>
-              </ul>
-            </div>
+            <ul className="list-disc pl-5 space-y-1.5 leading-relaxed">
+              <li><strong>Standard UPI & RuPay Debit Cards:</strong> 0% base MDR under government zero-MDR guidelines.</li>
+              <li><strong>Domestic Credit Cards, Net Banking & Wallets:</strong> Standard 2.00% MDR (+ 18% GST = 2.36% effective).</li>
+              <li><strong>Amex / Corporate / International Cards:</strong> Typically 3.00% MDR (+ 18% GST = 3.54% plus FX spread on foreign currency).</li>
+            </ul>
           </div>
 
-          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
-            <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5 text-xs text-slate-600 space-y-3">
+            <h3 className="font-display font-bold text-slate-800 text-base flex items-center gap-2">
               <CreditCard size={16} className="text-indigo-600" />
-              GST on Commission Fees & Surcharges
+              Effective Fee & ITC Recovery
             </h3>
-            <div className="space-y-3 font-sans text-xs text-slate-600">
-              <p>
-                In addition to standard processing commissions, Indian tax law mandates an <strong>18% GST rate</strong> on top of the gateway's service charges.
-              </p>
-              <code className="block bg-slate-900 text-indigo-300 font-mono text-xs p-2.5 rounded text-center">
-                Effective Fee Rate = Standard Rate × 1.18
-              </code>
-              <p className="text-[11px] leading-normal bg-white p-2 rounded border border-slate-200/60">
-                This means a standard 2.0% credit card transaction has an actual effective deduction of <strong>2.36%</strong> on your invoice amount.
-              </p>
-            </div>
+            <code className="block bg-slate-900 text-indigo-300 font-mono text-xs p-2.5 rounded text-center">
+              Effective Deduction Rate = Base MDR × 1.18
+            </code>
+            <p className="text-[11px] bg-white p-3 rounded border border-slate-200/60 leading-relaxed">
+              GST-registered merchants can add their GSTIN in the gateway dashboard and claim the 18% GST paid on gateway fees as Input Tax Credit in GSTR-3B once reflected in GSTR-2B.
+            </p>
           </div>
         </div>
 
-        {/* FAQ Accordion Section */}
-        <div className="border-t border-slate-100 pt-8 mt-8">
-          <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-            <HelpCircle className="text-indigo-600" size={20} />
-            Frequently Asked Questions — Razorpay Fees & Net Surcharges
-          </h3>
-
-          <div className="space-y-3">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div 
-                  key={index}
-                  className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                  >
-                    <span>{item.question}</span>
-                    {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                  </button>
-                  
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        initial={{ height: 0 }}
-                        animate={{ height: "auto" }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                          <p>{item.answer}</p>
-                          {/* SEO tag hints */}
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {item.keywords.map((kw, i) => (
-                              <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {renderFaqAccordion('Frequently Asked Questions — Payment Gateway Fees & Payouts', 'text-indigo-600')}
       </article>
     );
   }
 
-  // Rendering GST Invoice Generator
   if (type === 'gst-invoice') {
     return (
-      <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-        {/* Dynamic SEO Badge */}
+      <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
         <div className="flex items-center gap-2 mb-4">
           <span className="inline-flex items-center gap-1 bg-indigo-50 text-indigo-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-indigo-200/50 font-semibold font-display uppercase tracking-wider">
-            <BookOpen size={12} /> Billing compliance
+            <BookOpen size={12} /> Rule 46 Compliance Guide
           </span>
-          <span className="text-slate-600 text-xs font-mono font-medium">• Professional invoice formatting</span>
+          <span className="text-slate-500 text-xs font-mono">GST Tax Invoice Formatting</span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-          Guide to GST Invoicing Rules, Tax Split Calculations, & Instant Client Surcharges
+          GST Tax Invoice Formatting, HSN/SAC & Place of Supply Rules
         </h2>
         <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-          For agencies, freelancers, and independent developers in India, issuing precise tax invoices is not just legally mandatory—it protects cash flows. This guide outlines how to handle tax splits and payment gateways easily.
+          Issuing a clean, Rule 46-compliant GST invoice ensures your corporate clients can reconcile purchases in Form GSTR-2B smoothly and release vendor payouts without compliance holds.
         </p>
 
-        {/* Formulas Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
-            <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
+          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5 text-xs text-slate-600 space-y-2.5">
+            <h3 className="font-display font-bold text-slate-800 text-base flex items-center gap-2">
               <Percent size={16} className="text-indigo-600" />
-              Tax Split Mechanics (CGST/SGST vs IGST)
+              Intra-State vs. Inter-State Tax Split
             </h3>
-            <div className="space-y-3 font-sans text-xs text-slate-600">
-              <p>
-                The tax splits apply automatically depending on where you and your client are located:
-              </p>
-              <ul className="list-disc pl-5 space-y-1">
-                <li><strong>Local Supply:</strong> When both states match, split the GST evenly between CGST (Central Tax) and SGST (State Tax).</li>
-                <li><strong>Interstate Supply:</strong> When states differ, apply the full percentage to IGST (Integrated Tax).</li>
-              </ul>
-            </div>
+            <ul className="list-disc pl-5 space-y-1.5 leading-relaxed">
+              <li><strong>Intra-State (Same State):</strong> Split tax 50/50 into CGST and SGST (e.g., 9% CGST + 9% SGST on an 18% service).</li>
+              <li><strong>Inter-State (Different States):</strong> Apply the entire tax rate as a single IGST line item (18% IGST).</li>
+              <li><strong>Sequential Series:</strong> Keep invoice numbers strictly consecutive and 16 characters or fewer (e.g., `FY26-27/001`).</li>
+            </ul>
           </div>
 
-          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
-            <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
+          <div className="bg-slate-50 border border-slate-100 rounded-xl p-5 text-xs text-slate-600 space-y-2.5">
+            <h3 className="font-display font-bold text-slate-800 text-base flex items-center gap-2">
               <Coins size={16} className="text-indigo-600" />
-              Embedded Payment Link Surcharges
+              HSN/SAC & E-Invoice Checkpoints
             </h3>
-            <div className="space-y-3 font-sans text-xs text-slate-600">
-              <p>
-                To avoid losing credit/debit card processing percentages on large client transfers, many digital freelancers add a surcharge or use Razorpay's auto-generated links to specify exact payable settlements.
-              </p>
-            </div>
+            <ul className="list-disc pl-5 space-y-1.5 leading-relaxed">
+              <li><strong>AATO ≤ ₹5 Crore:</strong> 4-digit HSN/SAC codes mandatory on all B2B tax invoices.</li>
+              <li><strong>AATO &gt; ₹5 Crore:</strong> 6-digit HSN/SAC mandatory on both B2B and B2C invoices, plus mandatory IRP e-Invoice IRN generation for B2B supplies.</li>
+            </ul>
           </div>
         </div>
 
-        {/* FAQ Accordion Section */}
-        <div className="border-t border-slate-100 pt-8 mt-8">
-          <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-            <HelpCircle className="text-indigo-600" size={20} />
-            Frequently Asked Questions — GST Invoicing & Payment Links
-          </h3>
-
-          <div className="space-y-3">
-            {faqData.map((item, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div 
-                  key={index}
-                  className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${index}`}
-                    className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                  >
-                    <span>{item.question}</span>
-                    {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                  </button>
-                  
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-answer-${index}`}
-                        initial={{ height: 0 }}
-                        animate={{ height: "auto" }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                          <p>{item.answer}</p>
-                          {/* SEO tag hints */}
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {item.keywords.map((kw, i) => (
-                              <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                                #{kw}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {renderFaqAccordion('Frequently Asked Questions — GST Tax Invoices', 'text-indigo-600')}
       </article>
     );
   }
 
-  // Fallback to GST Content
+  // Default: GST Guide
   return (
-    <article className="my-16 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
-      {/* Dynamic SEO Badge */}
+    <article className="my-12 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-xs">
       <div className="flex items-center gap-2 mb-4">
         <span className="inline-flex items-center gap-1 bg-sky-50 text-sky-800 text-[10px] sm:text-xs px-2.5 py-1 rounded-full border border-sky-200/50 font-semibold font-display uppercase tracking-wider">
-          <BookOpen size={12} /> Rich SEO Content Hub
+          <BookOpen size={12} /> Statutory Reference Guide
         </span>
-        <span className="text-slate-600 text-xs font-mono font-medium">• 8,500+ Monthly Organic Search Potential</span>
+        <span className="text-slate-500 text-xs font-mono">CGST Act & Rule 46 Aligned</span>
       </div>
 
       <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 tracking-tight leading-tight">
-        Comprehensive Goods & Services Tax (GST) Complete Calculation Guide
+        Goods & Services Tax (GST) Calculation Guide & Active Indian Rate Slabs
       </h2>
       <p className="text-slate-600 text-sm mt-3 leading-relaxed max-w-3xl">
-        Welcome to the ultimate online tax repository. This interactive portal is designed to provide retail shop owners, SMEs, freelancers, and accounting professionals with simple tools and educational resources to navigate modern compliance rules without errors.
+        Whether you are preparing a retail bill, verifying a supplier tax invoice, or checking reverse GST on an MRP-inclusive price, the reference tables and formulas below explain how Indian CGST, SGST, and IGST splits work in practice.
       </p>
 
-      {/* Grid with visual sections */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
-        {/* GST Slab Table */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
         <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
           <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
             <Percent size={16} className="text-indigo-600" />
-            Active GST Slabs & Common Examples
+            Standard GST Slabs in India
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-sans">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-600 font-semibold">
-                  <th className="pb-2">Rate Slab</th>
-                  <th className="pb-2">Type of Category</th>
-                  <th className="pb-2">Example Goods / Services</th>
+                  <th className="pb-2">GST Rate</th>
+                  <th className="pb-2">Category</th>
+                  <th className="pb-2">Common Examples</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 <tr>
-                  <td className="py-2.5 font-bold text-slate-900 font-mono">0% (Exempt)</td>
-                  <td className="py-2.5">Basic Essentials</td>
-                  <td className="py-2.5">Fresh milk, unbranded grains, salt, newspapers</td>
+                  <td className="py-2 font-bold text-slate-900 font-mono">0% (Exempt)</td>
+                  <td className="py-2">Unprocessed Essentials</td>
+                  <td className="py-2">Fresh milk, vegetables, unbranded grains, salt</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-indigo-600 font-mono">5%</td>
-                  <td className="py-2.5">Mass Consumption</td>
-                  <td className="py-2.5">Spices, sugar, life-saving medicines, tea, domestic LPG</td>
+                  <td className="py-2 font-bold text-indigo-600 font-mono">5%</td>
+                  <td className="py-2">Mass Consumption</td>
+                  <td className="py-2">Spices, tea, edible oil, life-saving medicines, LPG</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-indigo-600 font-mono">18% (Standard)</td>
-                  <td className="py-2.5">Most Services & Capital</td>
-                  <td className="py-2.5">IT services, restaurants, capital hardware, software</td>
+                  <td className="py-2 font-bold text-indigo-600 font-mono">12%</td>
+                  <td className="py-2">Standard Processed</td>
+                  <td className="py-2">Processed foods, select apparel, business-class air travel</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 font-bold text-rose-600 font-mono">40%</td>
-                  <td className="py-2.5">Luxury & Sin Goods</td>
-                  <td className="py-2.5">Luxury SUVs, air conditioners, tobacco, online gaming</td>
+                  <td className="py-2 font-bold text-indigo-600 font-mono">18%</td>
+                  <td className="py-2">Standard Services & Goods</td>
+                  <td className="py-2">IT/consulting services, electronics, software, capital goods</td>
+                </tr>
+                <tr>
+                  <td className="py-2 font-bold text-rose-600 font-mono">28%</td>
+                  <td className="py-2">Luxury & Demerit Goods</td>
+                  <td className="py-2">Automobiles, cement, air conditioners, tobacco (+ Cess)</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div className="bg-white p-3 rounded-lg border border-slate-200/60 mt-4 text-[11px] text-slate-500 leading-relaxed">
-            <strong>Pro Tip:</strong> Businesses are eligible to claim an <strong>Input Tax Credit (ITC)</strong> on almost all standard-rate services if the supplier registers their transactions correctly.
+          <div className="bg-white p-3 rounded-lg border border-slate-200/60 mt-4 text-[11px] text-slate-600 leading-relaxed">
+            <strong>Input Tax Credit Note:</strong> Registered regular taxpayers can offset GST paid on eligible business purchases against output tax once reflected in Form GSTR-2B.
           </div>
         </div>
 
-        {/* GST Mathematical Formulas */}
         <div className="bg-slate-50 border border-slate-100 rounded-xl p-5">
           <h3 className="font-display font-bold text-slate-800 text-base mb-4 flex items-center gap-2">
             <FileSpreadsheet size={16} className="text-indigo-600" />
-            The Mathematical Formulas Behind GST
+            GST Inclusive vs. Exclusive Formulas
           </h3>
           <div className="space-y-4">
-            <div className="bg-white p-3 rounded-lg border border-slate-200/50">
+            <div className="bg-white p-3.5 rounded-lg border border-slate-200/50">
               <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-600 block mb-1">
-                Case A: Adding GST (Exclusive Cost)
+                Case A: Adding GST (Exclusive Price)
               </span>
               <p className="text-xs text-slate-600 leading-relaxed mb-2">
-                Use this formula when you know the raw cost and want to find how much to charge with tax:
+                Use when you know the pre-tax base value (e.g., ₹10,000 + 18% GST = ₹11,800):
               </p>
-              <code className="block bg-slate-900 text-emerald-400 font-mono text-xs p-2 rounded text-center">
-                GST Amount = Original Cost × (Rate ÷ 100)
+              <code className="block bg-slate-900 text-emerald-300 font-mono text-xs p-2.5 rounded text-center">
+                GST Amount = Base Cost × (Rate ÷ 100)
               </code>
             </div>
 
-            <div className="bg-white p-3 rounded-lg border border-slate-200/50">
+            <div className="bg-white p-3.5 rounded-lg border border-slate-200/50">
               <span className="text-[10px] uppercase font-bold tracking-wider text-amber-600 block mb-1">
-                Case B: Removing GST (Inclusive Cost)
+                Case B: Removing GST (Inclusive MRP)
               </span>
               <p className="text-xs text-slate-600 leading-relaxed mb-2">
-                Use this formula when a customer paid an inclusive total and you need to separate tax for booking:
+                Use when extracting base taxable value from an all-inclusive bill (e.g., ₹11,800 ÷ 1.18 = ₹10,000):
               </p>
-              <code className="block bg-slate-900 text-amber-400 font-mono text-xs p-2 rounded text-center">
-                Net Cost = Total Price ÷ [1 + (Rate ÷ 100)]
+              <code className="block bg-slate-900 text-amber-300 font-mono text-xs p-2.5 rounded text-center">
+                Base Cost = Total Price ÷ [1 + (Rate ÷ 100)]
               </code>
             </div>
           </div>
         </div>
       </div>
 
-      {/* CGST, SGST, IGST Rules diagram */}
       <div className="bg-indigo-950 text-slate-200 rounded-xl p-5 my-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
-        <h3 className="font-display font-bold text-white text-base mb-2 flex items-center gap-2">
-          CGST vs SGST vs IGST: Levy Decision Flowchart
+        <h3 className="font-display font-bold text-white text-base mb-2">
+          CGST + SGST vs. IGST Place of Supply Rule
         </h3>
         <p className="text-xs text-indigo-200 max-w-2xl leading-relaxed mb-4">
-          Unsure whether to split the tax or apply one integrated percentage? GST relies strictly on the <strong>Place of Supply</strong> versus the <strong>Location of the Supplier</strong>.
+          Tax head selection depends strictly on comparing the <strong>Location of the Supplier</strong> with the <strong>Place of Supply</strong>:
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-            <span className="bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-indigo-500/20 mb-1 inline-block">
-              Intra-State (Within Same State)
+          <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3.5">
+            <span className="bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-indigo-500/20 mb-1.5 inline-block">
+              Intra-State (Same State)
             </span>
-            <h4 className="text-white text-xs font-semibold mb-1">Levy: CGST + SGST (50/50 Split)</h4>
+            <h4 className="text-white text-xs font-semibold mb-1">CGST + SGST (50 / 50 Split)</h4>
             <p className="text-[11px] text-slate-200 leading-relaxed">
-              If your retail store is in Delhi and the buyer is in Delhi, an 18% GST item charges <strong>9% CGST</strong> (goes to Delhi central government account) and <strong>9% SGST</strong> (goes to Delhi state chest).
+              A Bengaluru supplier billing a Bengaluru client at 18% GST charges <strong>9% CGST</strong> (Central Government) and <strong>9% SGST</strong> (Karnataka Government).
             </p>
           </div>
 
-          <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
-            <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-emerald-500/20 mb-1 inline-block">
-              Inter-State (To Different State)
+          <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3.5">
+            <span className="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-emerald-500/20 mb-1.5 inline-block">
+              Inter-State (Different States)
             </span>
-            <h4 className="text-white text-xs font-semibold mb-1">Levy: IGST (100% Integrated)</h4>
+            <h4 className="text-white text-xs font-semibold mb-1">IGST (100% Integrated)</h4>
             <p className="text-[11px] text-slate-200 leading-relaxed">
-              If your ecommerce hub is in Maharashtra and you ship to Karnataka, you charge <strong>18% IGST</strong>. The tax is processed centrally first before distribution, saving administrative hurdles.
+              A Mumbai business shipping to a Karnataka buyer at 18% GST charges <strong>18% IGST</strong> under a single unified tax head.
             </p>
           </div>
         </div>
       </div>
 
-      {/* FAQ Accordion Section */}
-      <div className="border-t border-slate-100 pt-8 mt-8">
-        <h3 className="font-display font-bold text-slate-900 text-lg mb-6 flex items-center gap-2">
-          <HelpCircle className="text-indigo-600" size={20} />
-          Frequently Asked Questions (FAQ) — Highly Answered SEO Queries
-        </h3>
-
-        <div className="space-y-3">
-          {faqData.map((item, index) => {
-            const isOpen = openFaq === index;
-            return (
-              <div 
-                key={index}
-                className="border border-slate-200/80 rounded-xl overflow-hidden transition-all duration-200 bg-slate-50/20 hover:bg-slate-50/50"
-              >
-                <button
-                  onClick={() => setOpenFaq(isOpen ? null : index)}
-                  aria-expanded={isOpen}
-                  aria-controls={`faq-answer-${index}`}
-                  className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 font-display font-semibold text-sm sm:text-base text-slate-800"
-                >
-                  <span>{item.question}</span>
-                  {isOpen ? <ChevronUp size={16} className="text-slate-500" /> : <ChevronDown size={16} className="text-slate-500" />}
-                </button>
-                
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      id={`faq-answer-${index}`}
-                      initial={{ height: 0 }}
-                      animate={{ height: "auto" }}
-                      exit={{ height: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="p-4 sm:p-5 pt-0 border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-                        <p>{item.answer}</p>
-                        {/* SEO tag hints */}
-                        <div className="flex flex-wrap gap-1.5 mt-3">
-                          {item.keywords.map((kw, i) => (
-                            <span key={i} className="bg-slate-100 text-slate-500 text-[10px] font-mono px-2 py-0.5 rounded">
-                              #{kw}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {renderFaqAccordion('Frequently Asked Questions — GST Calculations & Compliance', 'text-indigo-600')}
     </article>
   );
 }

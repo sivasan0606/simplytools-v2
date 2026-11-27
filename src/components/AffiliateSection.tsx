@@ -121,13 +121,16 @@ export default function AffiliateSection({
     <section id="accounting-software" className="my-12">
       <div className="text-center mb-8">
         <span className="text-indigo-800 bg-indigo-50 font-display text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
-          Partner Offers
+          Software Directory
         </span>
         <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 mt-2">
-          Top GST & Accounting Software for 2026
+          GST & Accounting Software Comparison for Indian Businesses
         </h2>
-        <p className="text-slate-700 text-sm max-w-xl mx-auto mt-2">
-          Automate your business filing, stay compliant, and avoid heavy GST penalties. Compare the highest-rated tools below.
+        <p className="text-slate-600 text-sm max-w-2xl mx-auto mt-2">
+          Compare widely used Indian GST billing and double-entry accounting platforms by offline support, portal integration, and pricing structure.
+        </p>
+        <p className="text-[11px] text-slate-500 max-w-xl mx-auto mt-2">
+          Disclosure: Some outbound links below are partner referral links. SimplyTools may receive a referral fee at no additional cost to you; software evaluations remain independent.
         </p>
       </div>
 
@@ -146,7 +149,7 @@ export default function AffiliateSection({
                 <div className="flex items-start gap-4 mb-4">
                   <img
                     src={soft.logo}
-                    alt={`${soft.name} Logo`}
+                    alt={`${soft.name} platform preview`}
                     className="w-12 h-12 rounded-lg object-cover bg-slate-100 border border-slate-100 shadow-xs"
                     referrerPolicy="no-referrer"
                   />
@@ -161,7 +164,7 @@ export default function AffiliateSection({
                       </div>
                     </div>
                     <p className="text-xs font-semibold text-indigo-700 mt-0.5 flex items-center gap-1">
-                      <ShieldCheck size={12} /> GST Certified System
+                      <ShieldCheck size={12} /> GST-Ready Accounting Platform
                     </p>
                   </div>
                 </div>
@@ -186,13 +189,13 @@ export default function AffiliateSection({
                   <div className="bg-emerald-50/70 border border-emerald-200/60 rounded-xl p-3.5 mb-5 shadow-2xs">
                     <div className="flex items-center gap-1.5 mb-1.5">
                       <span className="bg-emerald-600 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md">
-                        {soft.exclusiveOffer.badge}
+                        Partner Credit
                       </span>
                       <span className="text-emerald-900 font-bold text-xs">
-                        $100 Wallet Credit Included!
+                        $100 New-Account Wallet Credit
                       </span>
                     </div>
-                    <p className="text-slate-700 text-xs font-semibold leading-relaxed">
+                    <p className="text-slate-700 text-xs font-medium leading-relaxed">
                       {soft.exclusiveOffer.text}
                     </p>
                     <ul className="mt-2 space-y-1 pl-1 border-t border-emerald-200/50 pt-2">
@@ -214,7 +217,7 @@ export default function AffiliateSection({
                         Partner Referral Code
                       </span>
                       <p className="text-slate-700 text-xs mt-0.5 font-medium">
-                        Use <strong className="text-indigo-800 font-bold">{soft.promoCode}</strong> during register to link your account.
+                        Use <strong className="text-indigo-800 font-bold">{soft.promoCode}</strong> during registration if applicable.
                       </p>
                     </div>
                     <button
@@ -225,7 +228,7 @@ export default function AffiliateSection({
                         setTimeout(() => setCopiedCode(null), 2500);
                       }}
                       className="bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200/50 px-3 py-2 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 active:scale-95 transition-all shrink-0 shadow-xs min-h-[40px] justify-center"
-                      title="Copy code to clipboard"
+                      title="Copy referral code"
                     >
                       <Copy size={12} />
                       <span>{copiedCode === soft.id ? 'Copied!' : soft.promoCode}</span>
@@ -237,35 +240,22 @@ export default function AffiliateSection({
               {/* Bottom Actions */}
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4 mt-auto">
                 <div className="font-mono text-xs text-slate-600">
-                  <span className="block text-[10px] text-slate-500 font-sans uppercase">Starting Price</span>
+                  <span className="block text-[10px] text-slate-500 font-sans uppercase">Published Pricing</span>
                   <strong className="text-slate-900 font-semibold">{soft.pricing}</strong>
                 </div>
                 <div>
                   <a
                     href={finalUrl}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener noreferrer sponsored"
                     onClick={() => handleCtaClick(soft.id, soft.name)}
                     className="bg-indigo-600 hover:bg-indigo-700 text-white font-display text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 shadow-xs hover:shadow-md transition-all active:scale-95 group/btn min-h-[40px]"
                   >
-                    <span>Claim Offer</span>
+                    <span>Visit Website</span>
                     <ArrowRight size={14} className="group-hover/btn:translate-x-0.5 transition-transform" />
                   </a>
                 </div>
               </div>
-
-              {/* Affiliate Click Toast Simulation */}
-              {copiedId === soft.id && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="bg-emerald-900 text-white rounded-lg p-2 mt-3 text-center text-[11px] font-medium flex items-center justify-center gap-1 shadow"
-                >
-                  <DollarSign size={12} className="text-emerald-400" />
-                  <span>Affiliate Click Tracked! simulated payout added to Dashboard</span>
-                </motion.div>
-              )}
             </motion.div>
           );
         })}

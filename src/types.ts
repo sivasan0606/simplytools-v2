@@ -97,7 +97,9 @@ export interface BlogPost {
   author: string;
   category: string;
   publishedAt: string;
+  updatedAt?: string;
   readTime: string;
+  relatedCalculator?: string;
 }
 
 export interface CostPlusCalculation {

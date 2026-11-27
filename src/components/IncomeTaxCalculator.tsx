@@ -100,14 +100,15 @@ export default function IncomeTaxCalculator({ onNavigateToHra }: { onNavigateToH
     const totalOldTax = oldTaxAfterRebate + oldCess;
 
 
-    // 2. NEW REGIME CALCULATION (FY 2025-26 / Budget 2024 slabs)
+    // 2. NEW REGIME CALCULATION (FY 2025-26 & FY 2026-27 Section 115BAC slabs)
     // Slabs:
-    // 0 to 3L: Nil
-    // 3L to 7L: 5%
-    // 7L to 10L: 10%
-    // 10L to 12L: 15%
-    // 12L to 15L: 20%
-    // Above 15L: 30%
+    // 0 to 4L: Nil
+    // 4L to 8L: 5%
+    // 8L to 12L: 10%
+    // 12L to 16L: 15%
+    // 16L to 20L: 20%
+    // 20L to 24L: 25%
+    // Above 24L: 30%
     const newStandardDeduction = isSalaried ? 75000 : 0;
     const totalNewDeductions = newStandardDeduction;
     const netTaxableIncomeNew = Math.max(0, totalGross - totalNewDeductions);
@@ -115,45 +116,51 @@ export default function IncomeTaxCalculator({ onNavigateToHra }: { onNavigateToH
     let newTaxBase = 0;
     const newSlabsBreakdown: any[] = [];
 
-    if (netTaxableIncomeNew > 300000) {
-      const slab1 = Math.min(400000, netTaxableIncomeNew - 300000); // 3L to 7L
+    if (netTaxableIncomeNew > 400000) {
+      const slab1 = Math.min(400000, netTaxableIncomeNew - 400000); // 4L to 8L
       const tax1 = slab1 * 0.05;
       newTaxBase += tax1;
-      newSlabsBreakdown.push({ range: '₹3L - ₹7L', rate: '5%', slabIncome: slab1, tax: tax1 });
+      newSlabsBreakdown.push({ range: '₹4L - ₹8L', rate: '5%', slabIncome: slab1, tax: tax1 });
     }
-    if (netTaxableIncomeNew > 700000) {
-      const slab2 = Math.min(300000, netTaxableIncomeNew - 700000); // 7L to 10L
+    if (netTaxableIncomeNew > 800000) {
+      const slab2 = Math.min(400000, netTaxableIncomeNew - 800000); // 8L to 12L
       const tax2 = slab2 * 0.10;
       newTaxBase += tax2;
-      newSlabsBreakdown.push({ range: '₹7L - ₹10L', rate: '10%', slabIncome: slab2, tax: tax2 });
-    }
-    if (netTaxableIncomeNew > 1000000) {
-      const slab3 = Math.min(200000, netTaxableIncomeNew - 1000000); // 10L to 12L
-      const tax3 = slab3 * 0.15;
-      newTaxBase += tax3;
-      newSlabsBreakdown.push({ range: '₹10L - ₹12L', rate: '15%', slabIncome: slab3, tax: tax3 });
+      newSlabsBreakdown.push({ range: '₹8L - ₹12L', rate: '10%', slabIncome: slab2, tax: tax2 });
     }
     if (netTaxableIncomeNew > 1200000) {
-      const slab4 = Math.min(300000, netTaxableIncomeNew - 1200000); // 12L to 15L
+      const slab3 = Math.min(400000, netTaxableIncomeNew - 1200000); // 12L to 16L
+      const tax3 = slab3 * 0.15;
+      newTaxBase += tax3;
+      newSlabsBreakdown.push({ range: '₹12L - ₹16L', rate: '15%', slabIncome: slab3, tax: tax3 });
+    }
+    if (netTaxableIncomeNew > 1600000) {
+      const slab4 = Math.min(400000, netTaxableIncomeNew - 1600000); // 16L to 20L
       const tax4 = slab4 * 0.20;
       newTaxBase += tax4;
-      newSlabsBreakdown.push({ range: '₹12L - ₹15L', rate: '20%', slabIncome: slab4, tax: tax4 });
+      newSlabsBreakdown.push({ range: '₹16L - ₹20L', rate: '20%', slabIncome: slab4, tax: tax4 });
     }
-    if (netTaxableIncomeNew > 1500000) {
-      const slab5 = netTaxableIncomeNew - 1500000; // Above 15L
-      const tax5 = slab5 * 0.30;
+    if (netTaxableIncomeNew > 2000000) {
+      const slab5 = Math.min(400000, netTaxableIncomeNew - 2000000); // 20L to 24L
+      const tax5 = slab5 * 0.25;
       newTaxBase += tax5;
-      newSlabsBreakdown.push({ range: 'Above ₹15L', rate: '30%', slabIncome: slab5, tax: tax5 });
+      newSlabsBreakdown.push({ range: '₹20L - ₹24L', rate: '25%', slabIncome: slab5, tax: tax5 });
+    }
+    if (netTaxableIncomeNew > 2400000) {
+      const slab6 = netTaxableIncomeNew - 2400000; // Above 24L
+      const tax6 = slab6 * 0.30;
+      newTaxBase += tax6;
+      newSlabsBreakdown.push({ range: 'Above ₹24L', rate: '30%', slabIncome: slab6, tax: tax6 });
     }
 
-    // Section 87A rebate for New Regime:
-    // Taxable income <= ₹7,00,000 gets 100% tax rebate (Max rebate ₹20,000).
-    // Proviso / Marginal Relief: For taxable income slightly above ₹7,00,000, tax payable cannot exceed the excess of income over ₹7,00,000.
+    // Section 87A rebate for New Regime (FY 2025-26 / FY 2026-27):
+    // Taxable income <= ₹12,00,000 gets 100% tax rebate (Max rebate ₹60,000).
+    // Marginal Relief: For taxable income slightly above ₹12,00,000, base tax cannot exceed excess over ₹12,00,000.
     let newRebate = 0;
-    if (netTaxableIncomeNew <= 700000) {
+    if (netTaxableIncomeNew <= 1200000) {
       newRebate = newTaxBase;
-    } else if (netTaxableIncomeNew > 700000 && newTaxBase > (netTaxableIncomeNew - 700000)) {
-      newRebate = newTaxBase - (netTaxableIncomeNew - 700000);
+    } else if (netTaxableIncomeNew > 1200000 && newTaxBase > (netTaxableIncomeNew - 1200000)) {
+      newRebate = newTaxBase - (netTaxableIncomeNew - 1200000);
     }
 
     const newTaxAfterRebate = Math.max(0, newTaxBase - newRebate);

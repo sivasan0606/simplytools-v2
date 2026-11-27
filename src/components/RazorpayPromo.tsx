@@ -109,25 +109,16 @@ export default function RazorpayPromo({ affiliateUrl, onTrackClick }: RazorpayPr
             <a
               href={finalUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer sponsored"
               onClick={handleCtaClick}
               className="w-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-display text-xs font-extrabold py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 shadow-sm shadow-blue-600/25 transition-all active:scale-[0.98] group cursor-pointer min-h-[44px]"
             >
-              <span>Connect with Razorpay</span>
+              <span>Visit Razorpay</span>
               <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
-
-            {/* Click feedback animation */}
-            {clicked && (
-              <motion.div
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-center text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 border border-emerald-900/60 py-1.5 px-3 rounded-lg flex items-center justify-center gap-1"
-              >
-                <Zap size={10} className="animate-bounce" />
-                <span>Affiliate Click Registered! Simulated Commission Added</span>
-              </motion.div>
-            )}
+            <p className="text-[10px] text-slate-500 text-center">
+              Partner referral link — opens official Razorpay website in a new tab.
+            </p>
           </div>
         </div>
 
